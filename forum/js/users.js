@@ -208,6 +208,9 @@ function escapeAttr(s) {
 					const box = document.querySelector(".modalBox");
 					box.style.width = "440px";
 					const themeClass = getThemePref();
+					/* 圣诞配色开关：只在 12 月亮相，其余月份连这一行都不渲染；
+					   想在其他月份预览，用控制台设 localStorage["xmas"]="on"。 */
+					const showXmas = inXmasWindow();
 					modal(`
 						<div style="text-align:left;">
 							<h3 style="margin:0 0 10px 0;text-align:center;">${t("profile_settings")}</h3>
@@ -219,6 +222,16 @@ function escapeAttr(s) {
 									<button class="settingsThemeBtn" data-theme="dark">${t("profile_theme_dark")}</button>
 								</div>
 							</div>
+							${showXmas ? `
+							<div class="settingsCard" style="margin-top:6px;">
+								<div style="display:flex;align-items:center;justify-content:space-between;">
+									<span class="settingsLabel" style="margin:0;">${t("settings_xmas")}</span>
+									<input type="checkbox" id="settingsXmas" ${xmasActive() ? "checked" : ""} style="width:18px;height:18px;cursor:pointer;accent-color:var(--green);">
+								</div>
+								<div style="font-size:12px;line-height:1.5;color:var(--sub);margin-top:4px;">
+									${t("settings_xmas_tip")}
+								</div>
+							</div>` : ""}
 							<div class="settingsCard">
 								<div class="settingsLabel">${t("settings_lang")}</div>
 								<select id="settingsLangSelect" class="langSelect" style="width:100%;margin-top:6px;"></select>
@@ -265,6 +278,17 @@ function escapeAttr(s) {
 							btn.classList.add("active");
 						};
 					});
+					/* 圣诞配色开关：写 localStorage 后立即切换 body.xmas，
+					   图标/favicon 的换装由 applyXmas() 一并处理。 */
+					const xmasToggle = box.querySelector("#settingsXmas");
+					if (xmasToggle) {
+						xmasToggle.onchange = () => {
+							try {
+								localStorage.setItem("xmas", xmasToggle.checked ? "on" : "off");
+							} catch (e) {}
+							applyXmas(xmasToggle.checked);
+						};
+					}
 					$("setAvatarBtn").onclick = () => {
 						$("modal").classList.add("hidden");
 						openAvatarEditor();

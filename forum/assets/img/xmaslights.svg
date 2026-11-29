@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="80" viewBox="0 0 200 80">
+  <!-- 圣诞灯串：一根轻微下垂的细线 + 7 颗小圆灯，红金交替 -->
+  <path d="M8 14 Q100 58 192 26" fill="none" stroke="#4E8068" stroke-width="1.1"
+        stroke-linecap="round" opacity=".45"/>
+  <g stroke="none">
+    <circle cx="23" cy="20" r="6" fill="#C94C4C"/>
+    <circle cx="48" cy="29" r="6" fill="#C09B52"/>
+    <circle cx="74" cy="35" r="6" fill="#C94C4C"/>
+    <circle cx="100" cy="38" r="6" fill="#C09B52"/>
+    <circle cx="126" cy="38" r="6" fill="#C94C4C"/>
+    <circle cx="152" cy="35" r="6" fill="#C09B52"/>
+    <circle cx="177" cy="30" r="6" fill="#C94C4C"/>
+  </g>
+</svg>

@@ -34,6 +34,27 @@ $("registerBtn").onclick = async () => {
 };
 $("captchaBtn").onclick = openCaptchaModal;
 if ($("regNickname") && typeof bindNicknameLimit === "function") bindNicknameLimit($("regNickname"));
+
+/* 登录欢迎语：圣诞主题生效期间（12 月，或用控制台强制开启）换成
+   “欢迎来到 Jacky 论坛！/ Merry Christmas” 的节日版，其余时间维持原文案。
+   判定只看 body.xmas，所以不需要另存任何状态。 */
+function showLoginWelcome(data) {
+	const name = escapeHtml(getDisplayName(data));
+	if (!document.body.classList.contains("xmas")) {
+		modal(t("welcome_back", name));
+		return;
+	}
+	modal(`
+		<div class="xmasWelcome">
+			<div class="xmasWelcomeTitle">${t("xmas_welcome_title")}</div>
+			<div class="xmasWelcomeSub"><span class="xmasWelcomeStar"></span>Merry Christmas</div>
+			<button type="button" class="xmasWelcomeOk" id="xmasWelcomeOk">${t("confirm_ok")}</button>
+		</div>
+	`);
+	const ok = $("xmasWelcomeOk");
+	if (ok) ok.onclick = () => $("modal").classList.add("hidden");
+}
+
 $("loginBtn").onclick = async () => {
 	let u = $("loginUser").value.trim();
 	let p = $("loginPass").value.trim();
@@ -55,7 +76,7 @@ $("loginBtn").onclick = async () => {
 		syncLayoutMode();
 		syncLayoutBtn();
 		loadFeedPage(1);
-		modal(t("welcome_back", escapeHtml(getDisplayName(data))));
+		showLoginWelcome(data);
 	} catch (e) {
 		const msg = e.message;
 		if (msg.includes("Wrong password")) modal(t("wrong_password"));

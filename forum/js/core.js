@@ -113,6 +113,64 @@ if (window.matchMedia) {
 	});
 }
 
+/* ===== 圣诞配色（xmas.css）=====
+   12 月 1 日–31 日自动生效，其余时间回到普通配色。
+   判定结果只落在 body.xmas 上，而 xmas.css 的所有规则都以它为前提，
+   所以文件虽然常驻加载，平月不会产生任何渲染效果。
+   偏好存 localStorage["xmas"]：
+     "on"   → 强制开启（任何月份都生效，方便在控制台提前验收）
+     "off"  → 本次圣诞季关闭；离开 12 月自动清除，避免影响下一年
+     未设置 → 跟随日期
+   注意：index.html 的内联脚本里有一份等价判定，负责首帧（防闪色），
+   改动这里的规则时必须同步改那边。 */
+function inXmasWindow() {
+	return new Date().getMonth() === 11; // 12 月
+}
+
+function getXmasPref() {
+	try {
+		const v = localStorage.getItem("xmas");
+		if (v === "off" && !inXmasWindow()) {
+			localStorage.removeItem("xmas"); // "off" 只对当年 12 月有效
+			return "auto";
+		}
+		return v === "on" || v === "off" ? v : "auto";
+	} catch (e) {
+		return "auto";
+	}
+}
+
+function xmasActive() {
+	const p = getXmasPref();
+	if (p === "on") return true;
+	if (p === "off") return false;
+	return inXmasWindow();
+}
+
+function applyXmas(force) {
+	const on = typeof force === "boolean" ? force : xmasActive();
+	document.body.classList.toggle("xmas", on);
+	// favicon：CSS 管不到 <link rel=icon>，只能改 href
+	const icon = document.querySelector('link[rel="icon"]');
+	if (icon) {
+		if (!icon.dataset.origHref) icon.dataset.origHref = icon.getAttribute("href") || "icon.svg";
+		icon.setAttribute("href", on ? "xmas_icon.svg" : icon.dataset.origHref);
+	}
+	// 兜底：Firefox 对 img{content:url()} 支持不完整，这里直接改 src。
+	// 若 xmas_icon.svg 缺失（例如还没上传），回落到原图标并记住失败，避免反复请求。
+	document.querySelectorAll('img[src="icon.svg"], img[src="xmas_icon.svg"]').forEach(img => {
+		const next = on ? "xmas_icon.svg" : "icon.svg";
+		if (img.dataset.xmasFailed || img.getAttribute("src") === next) return;
+		img.onerror = () => {
+			img.dataset.xmasFailed = "1";
+			img.onerror = null;
+			img.src = "icon.svg";
+		};
+		img.src = next;
+	});
+}
+applyXmas();
+
 function syncLayoutBtn() {
 	const btn = $("layoutBtn");
 	if (!btn) return;

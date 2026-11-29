@@ -944,6 +944,14 @@ const TRANSLATIONS = {
 		de: "Willkommen <b>{0}</b> im <b>Jacky</b> Forum!",
 		"zh-TW": "歡迎 <b>{0}</b> 來到 <b>Jacky</b> 論壇！"
 	},
+	// 圣诞季的登录欢迎语（副标题 “Merry Christmas” 不走翻译，固定英文）
+	xmas_welcome_title: {
+		zh: "欢迎来到 Jacky 论坛！",
+		en: "Welcome to Jacky Forum!",
+		es: "¡Bienvenido al Foro Jacky!",
+		de: "Willkommen im Jacky Forum!",
+		"zh-TW": "歡迎來到 Jacky 論壇！"
+	},
 	profile_edit_avatar: {
 		zh: "修改头像",
 		en: "Edit Avatar",
@@ -1048,6 +1056,20 @@ const TRANSLATIONS = {
 		es: "Oscuro",
 		de: "Dunkel",
 		"zh-TW": "深色"
+	},
+	settings_xmas: {
+		zh: "圣诞配色",
+		en: "Christmas colors",
+		es: "Colores navideños",
+		de: "Weihnachtsfarben",
+		"zh-TW": "聖誕配色"
+	},
+	settings_xmas_tip: {
+		zh: "12 月自动开启，可随时关闭",
+		en: "On automatically in December; you can turn it off anytime",
+		es: "Se activa automáticamente en diciembre; puedes desactivarlo cuando quieras",
+		de: "Im Dezember automatisch an; jederzeit abschaltbar",
+		"zh-TW": "12 月自動開啟，可隨時關閉"
 	},
 	register_fail: {
 		zh: "注册失败：{0}",

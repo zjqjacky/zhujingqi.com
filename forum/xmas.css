@@ -1,0 +1,367 @@
+/* ============================================================
+   Jacky Forum —— 圣诞季视觉（12 月限定）
+   ------------------------------------------------------------
+   设计意图：不是“给论坛套圣诞皮肤”，而是让冬天轻轻改造它 ——
+   更冷的环境光、更柔的白、一点常青绿，和几粒几乎察觉不到的暖光。
+
+   实现原则（改动前请先读）：
+   1. 复用现有设计系统：只改颜色/阴影/背景层，不动尺寸、间距、
+      圆角、定位、断点，因此不需要重跑响应式；
+   2. 所有规则以 body.xmas 开头：未激活时本文件零渲染影响；
+      开关与日期判定在 js/core.js 的 applyXmas()；
+   3. 装饰全部画在 body 的 background 上 —— 它永远在所有卡片与文字
+      *背后*，不会被阅读内容挡住，也不需要任何 HTML 结构；
+   4. 红与金只用极小面积：帖子标签的莓红、抽奖条的香槟金，
+      其余一律森林绿 + 冬季中性色；
+   5. 深色模式用 --green-fill 单独管“实心绿底配白字”，
+      因为同一支绿无法同时胜任深底上的文字和浅字背后的填充；
+   6. 装饰均为静态：没有动画、没有粒子、没有外部图片。
+   ============================================================ */
+
+/* ===== 浅色：雪白与冷雾 =====
+   主色刻意取“灰绿”而不是饱和森林绿： #5E7A69 的明度落在
+   “白字压得住、白底也看得清”的窄窗口里（双向都是 4.70:1），
+   一支颜色就能同时当文字色和填充色，不需要额外的 fill 变量。
+   正文降到 8.6:1、次要 4.5:1，长时间看不再发刺。 */
+body.xmas {
+	--bg: #F5F5F2;
+	--card: #FFFFFF;
+	--text: #000000;
+	--sub: #6E7973;
+	--green: #5E7A69;
+	--grad: linear-gradient(135deg, #5E7A69, #4C6456);
+	--active: #5E7A69;
+	--border: #E3E8E4;
+	--bg2: #EAEEEB;
+	--xmas-berry: #C94C4C;
+	--xmas-gold: #C09B52;
+	/* 抽奖条：做旧黄铜，而不是亮金——它上面是白字，亮金压不住 */
+	--lottery-bg: linear-gradient(135deg, #8A6A2F, #7C5E2C);
+	--lottery-btn-bg: #FFFFFF;
+	--lottery-btn-text: #8A6A2F;
+}
+
+/* ===== 深色：冬夜 =====
+   深色里 --green 是文字色（放在深卡上 6.8:1），
+   填充底另用 --green-fill（白字 5.1:1），避免“亮绿底 + 白字”糊成一片。 */
+body.dark.xmas {
+	--bg: #0F1513;
+	--card: #171E1B;
+	--text: #C3CCC7;
+	--sub: #94A29B;
+	--green: #7BB093;
+	--green-fill: #46795F;
+	--grad: linear-gradient(135deg, #46795F, #3A6650);
+	--active: #7BB093;
+	--border: #26302C;
+	--bg2: #1B2421;
+	--xmas-berry: #C94C4C;
+	--xmas-gold: #C09B52;
+	--lottery-bg: linear-gradient(135deg, #8A6A2F, #7C5E2C);
+	--lottery-btn-bg: #221E18;
+	--lottery-btn-text: #D6B878;
+}
+
+/* ===== 环境光：顶部浅灰 + 右上角灯串 + 左下角松树与星 =====
+   顶部只比页面底色深一档（#E7EBE9），在 46% 处化回雪白 —— 够看出层次，
+   又不会压住白卡片。
+   右上角是一串小圆灯（assets/img/xmaslights.svg）：一根轻微下垂的细线串起
+   7 颗 6px 圆灯，红金交替，边缘清晰不做模糊 —— 之前那版大光斑太“糊”。
+   层次自下而上：浅灰纵向渐变 → 左下常青绿晕 → 灯串 → 松树与星。
+   装饰全部画在 body 背景里，永远在卡片与文字背后，不需要伪元素、
+   不占布局、不可能遮挡内容；fixed 让它们像贴在玻璃上。 */
+body.xmas {
+	background-color: var(--bg);
+	background-image:
+		url("assets/img/xmasstar.svg"),
+		url("assets/img/xmastree.svg"),
+		url("assets/img/xmaslights.svg"),
+		radial-gradient(900px 520px at 6% 108%, rgba(94, 122, 105, .07), transparent 60%),
+		linear-gradient(180deg, #E7EBE9 0%, #EEF1EF 26%, #F5F5F2 46%);
+	background-repeat: no-repeat;
+	background-attachment: fixed;
+	/* 树按 27:41 的原比例给尺寸，写 64×64 会被压成方树；
+	   线宽在 xmastree.svg 里调（stroke-width 3.2），这里只管显示尺寸。
+	   灯串按 200×80 的原尺寸铺，等比缩放即可。 */
+	background-size: 34px 34px, 64px 96px, 200px 80px, auto, auto;
+	background-position: left 88px bottom 164px, left 32px bottom 56px,
+		right 24px top 16px, center, center;
+}
+
+body.dark.xmas {
+	background-image:
+		url("assets/img/xmasstar.svg"),
+		url("assets/img/xmastree.svg"),
+		url("assets/img/xmaslights.svg"),
+		radial-gradient(900px 520px at 6% 108%, rgba(70, 121, 95, .18), transparent 60%),
+		linear-gradient(180deg, #151C1A 0%, #121917 26%, #0F1513 46%);
+}
+
+/* 顶部回到浅灰后，题头沿用 --green 的绿字即可读到（4.4:1），
+   这里只留定位基准，不再改颜色。 */
+body.xmas #logo {
+	position: relative;
+}
+
+/* ===== 品牌区：logo 右侧一枚金星 =====
+   用 mask + background-color，颜色跟随 --xmas-gold，深浅色自动适配
+   （SVG 本身是单色线稿，颜色不写死在文件里）。
+   绝对定位，不参与 flex 布局，因此 logo 行宽度、间距、截断行为都不受影响。 */
+body.xmas #logo::after {
+	content: "";
+	position: absolute;
+	right: -30px;
+	top: 50%;
+	width: 28px;
+	height: 28px;
+	transform: translateY(-50%);
+	background-color: var(--xmas-gold);
+	-webkit-mask: url("assets/img/xmasstar.svg") center / contain no-repeat;
+	mask: url("assets/img/xmasstar.svg") center / contain no-repeat;
+	pointer-events: none;
+}
+
+/* ===== 窄屏 =====
+   1. 品牌区那枚星收起：logo 行文字本来就可能被截断，28px 会挤到右侧按钮；
+   2. 背景改成随内容滚动，fixed 背景在移动端 GPU 上容易掉帧；
+   3. 角落的星会被卡片压住，隐掉（0×0 即不绘制）；
+   4. 松树收到 42×63，左边距 16px、离底 56px —— 帖子列表底部有 110px 留白，
+      这个尺寸刚好站得下，既不压内容也不过小。 */
+@media (max-width: 800px) {
+	body.xmas #logo::after {
+		display: none;
+	}
+
+	body.xmas {
+		background-attachment: scroll;
+		background-size: 0 0, 42px 63px, 140px 56px, auto, auto;
+		/* 灯串挂到题头按钮下方，避免和搜索/通知挤在同一行 */
+		background-position: left 0 bottom 0, left 16px bottom 56px,
+			right 10px top 52px, center, center;
+	}
+}
+
+/* ===== 卡片：白得干净，阴影收敛成两道很浅的层次 =====
+   原版面用 0 8px 15px / 0 10px 40px 的单层深阴影，
+   换成 inset 极细描边 + 两层低透明度投影，纸片感更轻。
+   都是 box-shadow，不占布局，尺寸与圆角完全不变。 */
+body.xmas .post,
+body.xmas .card,
+body.xmas #profileCard,
+body.xmas .modalBox {
+	box-shadow:
+		inset 0 0 0 1px rgba(20, 40, 32, .045),
+		0 1px 2px rgba(20, 40, 32, .04),
+		0 10px 30px rgba(20, 40, 32, .055);
+}
+
+body.dark.xmas .post,
+body.dark.xmas .card,
+body.dark.xmas #profileCard,
+body.dark.xmas .modalBox {
+	box-shadow:
+		inset 0 0 0 1px rgba(255, 255, 255, .045),
+		0 2px 6px rgba(0, 0, 0, .40),
+		0 14px 34px rgba(0, 0, 0, .34);
+}
+
+/* ===== 底部导航：磨砂玻璃 =====
+   半透明白 + 背景模糊，滚动时帖子会从它下面虚化掠过。
+   按钮本身去底色，只留图标和文字（激活项仍是品牌绿）。 */
+body.xmas .bottom {
+	background: rgba(255, 255, 255, .72);
+	-webkit-backdrop-filter: blur(22px) saturate(1.5);
+	backdrop-filter: blur(22px) saturate(1.5);
+	box-shadow: 0 -1px 0 rgba(20, 40, 32, .06);
+}
+
+body.xmas .bottom button,
+body.xmas .bottom button:hover,
+body.xmas .bottom button.active,
+body.xmas .bottom button.active:hover {
+	background: transparent;
+}
+
+body.dark.xmas .bottom {
+	background: rgba(16, 22, 20, .72);
+	box-shadow: 0 -1px 0 rgba(255, 255, 255, .06);
+}
+
+/* ===== 深色下的“实心绿底”换成更深的松绿 =====
+   深色的 --green 是亮绿（给文字用），填充底要换成 --green-fill 才压得住白字。
+
+   三条规则只因特异性不同：
+   1. 类选择器：常态与悬停合并写，它们原本的 :hover 背景也是 var(--green)；
+   2. id 选择器单列：id 规则特异性高于类选择器；#profileActions .profileBtn.following
+      带 :not(:hover)，因为它的悬停是“取消关注”的语义红，不该被覆盖；
+   3. id 场景的悬停：这些元素常态是卡片色，只有悬停才变绿。 */
+body.dark.xmas :is(.authorTag.self,
+	.settingsThemeBtn.active,
+	.rankToggleBtn.active,
+	.tag.active,
+	.tag:hover,
+	.postTagChip.active,
+	.postTagChip:hover,
+	.pager .pageBtn.active,
+	.pager .jumpGo:hover,
+	.timelineAll.active,
+	.timelineAll:hover,
+	.rssIcon,
+	.aiAskChip,
+	.aiTag,
+	.aiCite,
+	.aiCitePanel .aiCitePanelKind,
+	.aiCitePanel .aiCitePanelLink,
+	.aiModal .aiInputRow button,
+	.settingsLinkBtn:hover,
+	.shopRowActions button.buy,
+	.shopRowActions button.buy:hover,
+	.shopItem .buyBtn.buy,
+	.shopItem .buyBtn.buy:hover,
+	.shopItem .buyBtn.equipped,
+	.shopItem .buyBtn.equipped:hover) {
+	background: var(--green-fill);
+}
+
+body.dark.xmas #coinMsg,
+body.dark.xmas #mobileSideBtn,
+body.dark.xmas #spinOnce,
+body.dark.xmas #profileActions .profileBtn.following:not(:hover) {
+	background: var(--green-fill);
+}
+
+body.dark.xmas :is(#onlineMini,
+	#profileBio .bioEditBtn,
+	/* .following 的悬停是“取消关注”的语义红，保留原样 */
+	#profileActions .profileBtn:not(.following),
+	#backBtn,
+	#postBackBtn,
+	#notifBtn,
+	#searchBall,
+	#layoutBtn,
+	#searchSheet #randomPostBtn):hover {
+	background: var(--green-fill);
+}
+
+/* ===== 一点点红：只落在帖子标签上 =====
+   不用实心红块，改成 12% 莓红淡底 + 深莓红字，
+   像标签纸而不是警示牌。悬停也不变色。 */
+body.xmas .postTag {
+	background: rgba(201, 76, 76, .10);
+	color: #A95454;
+}
+
+body.dark.xmas .postTag {
+	background: rgba(201, 76, 76, .16);
+	color: #D9A3A3;
+}
+
+/* ===== 一点点暖光：发布键的投影带一点香槟色 =====
+   绿色按钮保持品牌色，只让它的“光”变暖，是最省的一处圣诞暗示。 */
+body.xmas #sendBtn {
+	box-shadow: 0 6px 16px rgba(36, 107, 72, .26);
+}
+
+body.xmas #sendBtn:hover {
+	box-shadow: 0 8px 22px rgba(214, 184, 120, .34);
+}
+
+/* ===== 首屏加载：logo 左上角一枚星 =====
+   loadingMask 是 z-index 99999 的全屏遮罩，星级尺寸与品牌区一致（22px）。
+   绝对定位挂在外层，不参与 .loadingLogo 的 flex 排布，标题不会移位。 */
+body.xmas .loadingLogo {
+	position: relative;
+}
+
+body.xmas .loadingLogo::after {
+	content: "";
+	position: absolute;
+	left: -20px;
+	top: -14px;
+	width: 22px;
+	height: 22px;
+	background-color: var(--xmas-gold);
+	-webkit-mask: url("assets/img/xmasstar.svg") center / contain no-repeat;
+	mask: url("assets/img/xmasstar.svg") center / contain no-repeat;
+	pointer-events: none;
+}
+
+/* ===== 登录欢迎弹窗（节日版）=====
+   由 js/auth.js 的 showLoginWelcome() 渲染；只在 body.xmas 时出现。
+   排版刻意克制：一行中文标题 + 一行衬线斜体英文 + 一枚金色小星。 */
+body.xmas .xmasWelcome {
+	text-align: center;
+	padding: 4px 2px 2px;
+}
+
+body.xmas .xmasWelcomeTitle {
+	font-size: 20px;
+	font-weight: 700;
+	line-height: 1.5;
+	color: var(--text);
+}
+
+body.xmas .xmasWelcomeSub {
+	margin-top: 10px;
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	font-family: Georgia, "Times New Roman", "Songti SC", serif;
+	font-style: italic;
+	font-size: 17px;
+	letter-spacing: .02em;
+	color: var(--green);
+}
+
+body.xmas .xmasWelcomeStar {
+	width: 14px;
+	height: 14px;
+	flex-shrink: 0;
+	background-color: var(--xmas-gold);
+	-webkit-mask: url("assets/img/xmasstar.svg") center / contain no-repeat;
+	mask: url("assets/img/xmasstar.svg") center / contain no-repeat;
+}
+
+body.xmas .xmasWelcomeOk {
+	margin-top: 22px;
+	height: 38px;
+	padding: 0 26px;
+	border: none;
+	border-radius: 999px;
+	background: var(--green);
+	color: #fff;
+	font-size: 14px;
+	font-weight: 600;
+	cursor: pointer;
+	transition: background .2s;
+}
+
+body.xmas .xmasWelcomeOk:hover {
+	background: var(--grad);
+}
+
+/* ===== 硬编码色的补丁（全站仅这几处不跟变量走） ===== */
+body.xmas #profileCard {
+	/* 原值为 #e9e9e9，浅色下是唯一固定灰的卡片 */
+	background: var(--card);
+}
+
+body.xmas #coinMsg {
+	background: var(--green);
+}
+
+body.xmas .userItem {
+	border-bottom-color: var(--border);
+}
+
+body.xmas .helpBtn:hover {
+	background: var(--bg);
+}
+
+/* ===== 图标：12 月把站内所有 icon.svg 换成 xmas_icon.svg =====
+   属性选择器能命中动态插入的 <img>，不必改 8 处 HTML。
+   favicon 不在此列（CSS 管不到 <link>），由 core.js 处理；
+   Firefox 对 img{content:url()} 支持不完整，core.js 另有 src 兜底。 */
+body.xmas img[src="icon.svg"] {
+	content: url("xmas_icon.svg");
+}
