@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta charset="UTF-8">
+		<title>Jacky 论坛 - Zhujingqi</title>
+		<link rel="icon" type="image/png" href="forum.png">
+		<style>
+			:root {
+				--bg: #eee;
+				--card: #fff;
+				--text: #111;
+				--sub: #666;
+				--green: #0a0;
+				--grad: #0a0;
+				--active: #0a0;
+				font-size: 18px;
+			}
+
+			body.dark {
+				--bg: #111;
+				--card: #222;
+				--text: #eee;
+				--sub: #aaa;
+			}
+
+			body {
+				margin: 0;
+				background: var(--bg);
+				color: var(--text);
+			}
+
+			body::-webkit-scrollbar {
+				width: 10px;
+			}
+
+			body::-webkit-scrollbar-thumb {
+				background-color: #ccc;
+				border-radius: 5px;
+			}
+
+			body.dark::-webkit-scrollbar-thumb {
+				background-color: #333;
+			}
+
+			button {
+				border: 0;
+				padding: 0 12px;
+				border-radius: 20px;
+				cursor: pointer;
+				background: var(--card);
+				color: var(--text);
+				transition: .2s;
+				box-sizing: border-box;
+				height: 42px;
+				font-size: 18px;
+			}
+
+			button:hover {
+				background: var(--grad);
+				color: #fff;
+			}
+
+			input,
+			textarea {
+				width: 100%;
+				padding: 12px;
+				margin: 6px 0;
+				border-radius: 20px;
+				border: 1px solid #ccc;
+				background: var(--card);
+				color: var(--text);
+				box-sizing: border-box;
+				height: 42px;
+				font-size: 18px;
+				overflow: auto;
+			}
+
+			textarea {
+				height: 120px;
+				resize: none;
+			}
+
+			a {
+				color: var(--green);
+			}
+
+			.center {
+				display: flex;
+				flex-direction: column;
+				justify-content: center;
+				align-items: center;
+				height: 100vh;
+			}
+
+			.card {
+				background: var(--card);
+				padding: 30px;
+				border-radius: 20px;
+				box-shadow: 0 10px 40px rgba(0, 0, 0, .15);
+				width: 340px;
+				display: flex;
+				flex-direction: column;
+			}
+
+			.big {
+				font-size: 36px;
+				font-weight: bold;
+				margin-bottom: 20px;
+				text-align: center;
+			}
+
+			.hidden {
+				display: none !important;
+			}
+
+			#main,
+			#profilePage,
+			#userListPage {
+				margin-top: 0px;
+				padding-bottom: 0;
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				width: 100%;
+				height: 100vh;
+			}
+
+			#posts,
+			#userPosts {
+				width: 100%;
+				max-width: 800px;
+				overflow-y: auto;
+				overflow-x: hidden;
+				flex: 1;
+				padding-bottom: 20px;
+			}
+
+			#logo {
+				font-size: 40px;
+				font-weight: bold;
+				padding: 20px;
+				text-align: center;
+				color: var(--green);
+			}
+
+			#pname {
+				font-size: 40px;
+			}
+
+			.post {
+				background: var(--card);
+				margin: 14px auto;
+				padding: 20px;
+				border-radius: 20px;
+				box-shadow: 0 8px 15px rgba(0, 0, 0, .1);
+				width: 80%;
+				max-width: 800px;
+				word-wrap: break-word;
+				font-size: 20px;
+				white-space: pre-wrap;
+				display: flex;
+				flex-direction: column;
+			}
+
+			.postHeader {
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				margin-bottom: 8px;
+			}
+
+			.time {
+				font-size: 14px;
+				color: var(--sub);
+				margin-left: 6px;
+			}
+
+			.like {
+				cursor: pointer;
+				color: var(--sub);
+			}
+
+			.like.liked {
+				color: #f66;
+				margin-left: 6px;
+			}
+
+			.commentRow {
+				display: flex;
+				margin-top: 5px;
+			}
+
+			.commentRow input {
+				flex: 1;
+				margin-right: 5px;
+				height: 40px;
+				margin: 0;
+			}
+
+			.commentRow button {
+				margin-left: 5px;
+				height: 40px;
+			}
+
+			.deleteBtn {
+				margin-left: 15px;
+			}
+
+			.bottom {
+				position: fixed;
+				bottom: 0;
+				left: 0;
+				right: 0;
+				display: flex;
+				height: 40px;
+				margin: 0;
+			}
+
+			.bottom button {
+				flex: 1;
+				text-align: center;
+				padding: 0px;
+				font-size: 18px;
+				border-radius: 0;
+				border-top: 3px solid transparent;
+			}
+
+			.bottom button.active {
+				background: var(--active);
+				color: #fff;
+				border-top-color: var(--green);
+			}
+
+			.modal {
+				position: fixed;
+				inset: 0;
+				background: rgba(0, 0, 0, .4);
+				display: flex;
+				justify-content: center;
+				align-items: center;
+			}
+
+			.modalBox {
+				background: var(--card);
+				padding: 30px;
+				border-radius: 20px;
+				width: 300px;
+				text-align: center;
+			}
+
+			.moreMenu {
+				position: absolute;
+				bottom: 80px;
+				right: -110px;
+				transform: translateX(-50%);
+				background: var(--card);
+				padding: 15px;
+				border-radius: 20px;
+				box-shadow: 0 5px 20px rgba(0, 0, 0, .2);
+				width: 240px;
+				text-align: center;
+			}
+
+			.moreMenu div {
+				padding: 8px;
+				cursor: pointer;
+			}
+
+			.moreMenu div:hover {
+				color: var(--green);
+			}
+
+			.userLink {
+				cursor: pointer;
+				color: var(--green);
+			}
+
+			.userItem {
+				width: 500px;
+				padding: 20px;
+				border-bottom: 1px solid #aaa;
+				font-size: 20px;
+				cursor: pointer;
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+			}
+
+			.userItem:last-child {
+				border-bottom: none;
+			}
+
+			#userDescription {
+				text-align: left;
+				font-size: 18px;
+				color: var(--text);
+				background: var(--card);
+				border-radius: 20px;
+				margin: 14px auto;
+				padding: 20px;
+				width: 80%;
+				max-width: 800px;
+				word-wrap: break-word;
+			}
+
+			.tagBar {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 8px;
+				margin-bottom: 10px;
+			}
+
+			.tag {
+				padding: 4px 12px;
+				border-radius: 20px;
+				background: var(--bg);
+				cursor: pointer;
+				font-size: 14px;
+				border: 1px solid #ccc;
+				transition: .2s;
+			}
+
+			.tag:hover {
+				background: var(--green);
+				color: #fff;
+			}
+
+			.tag.active {
+				background: var(--green);
+				color: #fff;
+				border-color: var(--green);
+			}
+
+			.postTag {
+				padding: 4px 12px;
+				border-radius: 20px;
+				background: var(--green);
+				color: #eee;
+				cursor: pointer;
+				font-size: 14px;
+				border: none;
+			}
+
+			.postHeaderTop {
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				margin: 0;
+				padding: 0;
+			}
+
+			.postHeaderTop .userInfo {
+				display: flex;
+				align-items: center;
+				gap: 6px;
+				margin: 0;
+			}
+
+			.postHeaderTop .userLink {
+				font-weight: bold;
+				color: var(--green);
+				cursor: pointer;
+			}
+
+			.postHeaderTop .time {
+				font-size: 14px;
+				color: var(--sub);
+			}
+
+			.postContent {
+				margin: 4px 0 8px 0;
+			}
+
+			.postActions {
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				margin-top: 4px;
+			}
+
+			.comment {
+				font-size: 16px;
+				display: flex;
+				justify-content: flex-start;
+				align-items: flex-start;
+				margin-top: 5px;
+				gap: 6px;
+			}
+
+			.comment b {
+				color: var(--green);
+			}
+
+			.comment button {
+				margin-left: auto;
+			}
+
+			.commentDel {
+				font-size: 16px;
+				height: auto;
+			}
+
+			::-webkit-scrollbar {
+				width: 10px;
+				background: transparent;
+				border-radius: 10px;
+			}
+
+			::-webkit-scrollbar-thumb {
+				background-color: #aaa;
+				border-radius: 10px;
+				border: 2px solid transparent;
+				background-clip: content-box;
+			}
+
+			::-webkit-scrollbar-thumb:hover {
+				background-color: #888;
+			}
+
+			#backBtn {
+				position: absolute;
+				left: 20px;
+				top: 20px;
+				background: var(--card);
+				color: var(--text);
+				border: none;
+				padding: 10px 20px;
+				border-radius: 20px;
+				cursor: pointer;
+				transition: 0.2s;
+			}
+
+			#backBtn:hover {
+				background: var(--green);
+				color: #fff;
+			}
+
+			#newUsers {
+				position: absolute;
+				right: 2%;
+				top: 20%;
+				width: 10%;
+				background: var(--card);
+				padding: 20px;
+				border-radius: 20px;
+				margin: 0 auto 20px auto;
+				box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+			}
+
+			.newUserItem {
+				display: flex;
+				justify-content: space-between;
+				padding: 8px 0;
+				border-bottom: 1px solid #ccc;
+				cursor: pointer;
+			}
+
+			.newUserItem:last-child {
+				border-bottom: none;
+			}
+
+			.newUserItem:hover {
+				color: var(--green);
+			}
+
+			#notice {
+				position: absolute;
+				left: 2%;
+				top: 20%;
+				width: 10%;
+				background: var(--card);
+				padding: 20px;
+				border-radius: 20px;
+				box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+			}
+
+			@media (max-width: 900px) {
+
+				#notice,
+				#newUsers,
+				#fortuneBox {
+					display: none;
+				}
+			}
+
+			.helpBtn {
+				width: 20px;
+				height: 20px;
+				border-radius: 50%;
+				border: none;
+				font-size: 14px;
+				cursor: pointer;
+			}
+
+			.helpBtn:hover {
+				background: #f0f0f0;
+			}
+
+			#coinMsg {
+				position: fixed;
+				top: 20px;
+				left: 50%;
+				transform: translateX(-50%);
+				background: #0a0;
+				color: #fff;
+				padding: 10px 20px;
+				border-radius: 20px;
+				font-weight: bold;
+				opacity: 0;
+				pointer-events: none;
+				transition: opacity 0.5s;
+				z-index: 9999;
+			}
+
+			.userLevel {
+				font-size: 14px;
+				color: #888;
+				margin-left: 4px;
+			}
+
+			body.dark .userLevel {
+				color: #aaa;
+			}
+
+			#fortuneBox {
+				text-align: center;
+				position: absolute;
+				right: 2%;
+				bottom: 40px;
+				width: 10%;
+				background: var(--card);
+				padding: 20px;
+				border-radius: 20px;
+				margin: 0 auto 20px auto;
+				box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+			}
+
+			#fortuneBtn {
+				font-size: 14px;
+			}
+
+			#fortuneLevel {
+				font-size: 25px;
+				font-weight: bold;
+			}
+
+			.fortuneList {
+				margin: 6px 0;
+				font-size: 15px;
+			}
+		</style>
+	</head>
+	<body>
+		<div class="bottom hidden" id="nav">
+			<button id="homeBtn">首页</button>
+			<button id="editorBtn">发布</button>
+			<button id="showUsersBtn">用户</button>
+			<button id="profileBtn">我的</button>
+			<button id="moreBtn">更多</button>
+		</div>
+		<div id="welcomePage" class="center">
+			<div class="big">
+				<img src="forum.png" />
+				Jacky 论坛
+			</div>
+			<div class="card">
+				<input id="loginUser" placeholder="用户名" autofocus>
+				<input id="loginPass" type="password" placeholder="密码">
+				<button id="loginBtn">登录</button>
+				<div style="text-align:center;margin-top:10px;font-size:14px;color:var(--sub);line-height:1.6;">
+					演示版：账号密码<b>随便填</b>即可登录，什么都不填也行
+				</div>
+				<span style="text-align:center; color:#aaa; font-size: 12px;">
+					<br>
+					演示版：示例数据，不连接数据库 · 时间设定在 2026 年 4 月
+					<br>
+					<a href="#">Jacky 论坛</a> ·
+					<a href="https://zhujingqi.com">Zhujingqi</a>
+					<br>
+					© Jacky Forum. All rights reserved.
+				</span>
+			</div>
+		</div>
+		<div id="main" class="hidden">
+			<div id="logo">
+				<img src="forum.png" style="width: 100px; height: 100px;" />
+				Jacky 论坛
+			</div>
+			<div id="notice">
+				<h3>公告</h3>
+				<div class="noticeItem">🎉欢迎来到 <b>Jacky 论坛</b> :)</div>
+				<br>
+				<div class="noticeItem" style="font-size: 14px;">
+					<br>
+					当前时间设定为 2026 年 4 月。
+				</div>
+			</div>
+			<div id="fortuneBox">
+				今日运势
+				<button id="fortuneBtn">获取运势</button>
+				<div id="fortuneResult" style="display:none;">
+					<div id="fortuneLevel"></div>
+					<div class="fortuneList">
+						<b>宜：</b><span id="fortuneGood"></span>
+					</div>
+					<div class="fortuneList">
+						<b>忌：</b><span id="fortuneBad"></span>
+					</div>
+				</div>
+			</div>
+			<div id="newUsers"></div>
+			<div id="posts"></div>
+		</div>
+		<div id="editorPage" class="hidden center">
+			<div class="card" style="width:95%;max-width:600px;">
+				<textarea id="text" placeholder="发布新鲜事（最多5000字符）" style="width:100%;" maxlength="5000"></textarea>
+				<div class="tagBarContainer"
+					style="display:flex;align-items:center;gap:6px;flex-wrap:nowrap;margin-top:8px;">
+					<div class="tagBar" id="tagBar" style="display:flex;gap:6px;flex-shrink:1;overflow-x:auto;"></div>
+					<input id="customTag" placeholder="自定义标签（你也可以不选择任何标签）"
+						style="height:36px;font-size:14px;flex-shrink:0;width:300px;" maxlength="10">
+				</div>
+				<button id="sendBtn">发布</button>
+			</div>
+		</div>
+		<div id="userListPage" class="hidden" style="display:flex;flex-direction:column;height:100vh;">
+			<div style="padding:20px;flex:1;overflow-y:auto;">
+				<h2 style="color:var(--green);">排行榜</h2>
+				<div style="display:flex;font-weight:bold;padding:8px 0;border-bottom:1px solid #ccc;width:500px;">
+					<div style="flex:1;">用户名</div>
+					<div style="width:150px;text-align:right;">金币数</div>
+				</div>
+				<div id="userItems"></div>
+			</div>
+		</div>
+		<div id="profilePage" class="hidden" style="display:flex;flex-direction:column;height:100vh;">
+			<div id="backBtn">←</div>
+			<div class="postHeader" style="justify-content:flex-start;align-items:center;">
+				<h2 id="pname"></h2>
+				<button id="logoutBtn" style="margin-left:20px;">登出</button>
+			</div>
+			<div id="moreInfo" class="time"></div>
+			<div id="userDescription" style=""></div>
+			<br>
+			<div id="userPosts"></div>
+		</div>
+		<div id="moreMenu" class="moreMenu hidden">
+			<div id="aboutBtn">关于</div>
+			<hr>
+			<div id="sponsorBtn">赞助</div>
+			<hr>
+			<p>主题</p>
+			<div id="sysTheme">跟随系统</div>
+			<div id="lightTheme">浅色模式</div>
+			<div id="darkTheme">深色模式</div>
+		</div>
+		<div id="modal" class="modal hidden">
+			<div class="modalBox">
+				<div id="modalText"></div>
+				<div style="margin-top:20px"><button id="closeModal">关闭</button></div>
+			</div>
+		</div>
+		<div id="coinMsg">
+
+		</div>
+		<script>
+			/* ============================================================
+			   演示版说明：
+			   · 本文件只有前端界面与交互，不连接任何数据库 / 接口。
+			   · 所有内容（用户、帖子、评论、点赞）均为示例数据，
+			     只存在于当前页面内存中，刷新后恢复初始状态。
+			   ============================================================ */
+			document.addEventListener("DOMContentLoaded", () => {
+				const $ = id => document.getElementById(id);
+				let currentUser = null;
+				const defaultTags = ["学习", "日常", "搞笑", "游戏", "提问"];
+				let selectedTags = [];
+
+				let seq = 10000;
+				const nextId = () => ++seq;
+				const escapeHtml = s => String(s)
+					.replace(/&/g, "&amp;")
+					.replace(/</g, "&lt;")
+					.replace(/>/g, "&gt;")
+					.replace(/"/g, "&quot;");
+
+				/* ---------------- 时间设定：假装现在是 2026 年 4 月 ---------------- */
+				const FAKE_NOW = new Date(2026, 3, 20, 20, 30, 0);
+				const fakeNow = () => new Date(FAKE_NOW.getTime());
+
+				/* ---------------- 示例数据（论坛历史，可随意修改） ---------------- */
+				const DB = {
+					users: [{
+							id: 1,
+							name: "Jacky",
+							pass: "demo",
+							time: "2026-02-27T21:00:00",
+							coins: 268,
+							description: "Jacky 论坛的创建者。从一张 HTML 页面开始，把论坛一路做到现在。"
+						},
+						{
+							id: 2,
+							name: "Ykcaj",
+							pass: "demo",
+							time: "2026-03-02T12:30:00",
+							coins: 66,
+							description: "老用户，见过论坛最早用免费文本网站存数据的样子。"
+						},
+						{
+							id: 3,
+							name: "Jycha",
+							pass: "demo",
+							time: "2026-03-05T18:10:00",
+							coins: 132,
+							description: "喜欢研究功能实现，论坛的功能更新大多和我有关。"
+						},
+						{
+							id: 4,
+							name: "Ackjy",
+							pass: "demo",
+							time: "2026-03-21T09:45:00",
+							coins: 34,
+							description: "移动端体验官，负责在各种手机上测试论坛。"
+						},
+						{
+							id: 5,
+							name: "Ckajy",
+							pass: "demo",
+							time: "2026-04-10T16:20:00",
+							coins: 9,
+							description: "新来的，正在补论坛的历史课。"
+						}
+					],
+					posts: [{
+							id: 9010,
+							content: "<b>怀旧版本模拟现已上线！</b><br>大家好，我是 Jacky。<br>随着论坛不断发展，我们已经拥有了更加现代化的界面、更完善的功能与交互体验。不过，你是否也好奇，论坛早期是什么模样的？<br>本页面是 Jacky 论坛旧版本模拟，将带你回到 2026 年 4 月，重温那个更加简洁、朴素的论坛。<br><b>现在的论坛属于现代，而旧版本属于回忆。</b><br>我们铭记过去，但绝不止步于过去。继续创新，突破边界，奔赴更好的未来！<br><b>Jacky Forum，过去值得铭记，未来由我们创造！</b>",
+							time: "2026-12-01T09:00:00",
+							author: 1,
+							tag: "公告"
+						},
+						{
+							id: 9001,
+							content: "2026.02.28，论坛第一版上线，整个站只有一个页面，二十多 KB。<br>数据借一个免费文本网站来存，发一条帖子要等几秒，偶尔还会丢；能做的只有登录、发帖、评论、点赞。<br>和现在的论坛比，图片、音乐、投票、搜索、通知一样都没有。",
+							time: "2026-02-28T21:30:00",
+							author: 1,
+							tag: "日常"
+						},
+						{
+							id: 9002,
+							content: "整页刷成绿色，帖子换成一张张小卡片，功能砍到只剩登录、发帖、评论。<br>当时觉得已经很像样了。<br>现在打开论坛，搜索、通知、在线人数全都有，回头看这版简陋得像个草稿。",
+							time: "2026-03-08T10:15:00",
+							author: 2,
+							tag: "搞笑"
+						},
+						{
+							id: 9003,
+							content: "熬了半晚，把数据从那个免费文本网站搬进真正的数据库。<br>从此发帖不用等，刷新也不丢东西，密码也不会再被别人一眼看到。<br>同一版上线了等级和金币，第一次有了「老用户」和「新用户」的区别；现在的商店、金币转盘和弹珠机，都是后来一层层加上去的。",
+							time: "2026-03-08T23:40:00",
+							author: 3,
+							tag: "学习"
+						},
+						{
+							id: 9004,
+							content: "这一版加了分页：每页 5 条，帖子多了就一页页往下翻。<br>手机上也重新排过版，卡片和评论框不用再横着挤。<br>想问问，还有人主要用手机逛论坛吗？",
+							time: "2026-04-06T15:20:00",
+							author: 4,
+							tag: "提问"
+						},
+						{
+							id: 9005,
+							content: "新人报到。<br>把站里的五篇帖子、六条评论都翻完了，发现论坛还没有游戏区，只有一个「游戏」标签。<br>现在的论坛板块和玩法已经很多，这里还停在四月的样子。",
+							time: "2026-04-19T19:05:00",
+							author: 5,
+							tag: "游戏"
+						}
+					],
+					comments: [{
+							id: 8002,
+							postid: 9001,
+							author: 3,
+							content: "那会儿刷新一次要等好几秒。",
+							time: "2026-03-01T09:02:00"
+						},
+						{
+							id: 8003,
+							postid: 9003,
+							author: 1,
+							content: "还记得第一次跑通 Supabase 的那个晚上。",
+							time: "2026-03-09T08:30:00"
+						},
+						{
+							id: 8004,
+							postid: 9003,
+							author: 4,
+							content: "金币规则我记下了：发帖 +5、评论 +3、点赞 +1。",
+							time: "2026-03-09T12:05:00"
+						},
+						{
+							id: 8005,
+							postid: 9004,
+							author: 2,
+							content: "每页 5 条偏少，建议更新信息流模式。",
+							time: "2026-04-06T18:40:00"
+						}
+					],
+					likes: [{
+							id: 7001,
+							postid: 9001,
+							liker: 2
+						},
+						{
+							id: 7002,
+							postid: 9001,
+							liker: 3
+						},
+						{
+							id: 7003,
+							postid: 9001,
+							liker: 4
+						},
+						{
+							id: 7004,
+							postid: 9001,
+							liker: 5
+						},
+						{
+							id: 7005,
+							postid: 9002,
+							liker: 3
+						},
+						{
+							id: 7006,
+							postid: 9003,
+							liker: 1
+						},
+						{
+							id: 7007,
+							postid: 9003,
+							liker: 4
+						},
+						{
+							id: 7008,
+							postid: 9004,
+							liker: 1
+						},
+						{
+							id: 7009,
+							postid: 9004,
+							liker: 5
+						},
+						{
+							id: 7010,
+							postid: 9005,
+							liker: 2
+						}
+					]
+				};
+
+				const findUser = id => DB.users.find(u => u.id === id);
+
+				/* ---------------- 通用界面逻辑 ---------------- */
+				function modal(t) {
+					$("modalText").innerHTML = t;
+					$("modal").classList.remove("hidden");
+				}
+
+				$("closeModal").onclick = () => {
+					$("modal").classList.add("hidden");
+					document.querySelector(".modalBox").style.width = "300px";
+				};
+
+				function show(p) {
+					["welcomePage", "main", "editorPage", "profilePage", "userListPage"]
+					.forEach(id => $(id).classList.add("hidden"));
+					$(p).classList.remove("hidden");
+				}
+
+				function setActive(id) {
+					["homeBtn", "editorBtn", "showUsersBtn", "profileBtn", "moreBtn"]
+					.forEach(b => $(b).classList.remove("active"));
+					$(id).classList.add("active");
+				}
+
+				function getUserLevel(coins) {
+					let level = "LV0",
+						color = "#888";
+					if (coins > 200) {
+						level = "LV5";
+						color = "#ff5500";
+					} else if (coins > 100) {
+						level = "LV4";
+						color = "#ff9900";
+					} else if (coins > 50) {
+						level = "LV3";
+						color = "#ffcc00";
+					} else if (coins > 20) {
+						level = "LV2";
+						color = "#00aaff";
+					} else if (coins > 0) {
+						level = "LV1";
+						color = "#77bb00";
+					}
+					return `<span class="userLevel" style="color:${color}">${level}</span>`;
+				}
+
+				function renderTagBar() {
+					const bar = $("tagBar");
+					bar.innerHTML = "";
+					selectedTags = [];
+					for (let t of defaultTags) {
+						let span = document.createElement("span");
+						span.className = "tag";
+						span.innerText = t;
+						span.onclick = () => {
+							selectedTags = [t];
+							bar.querySelectorAll(".tag").forEach(tagEl => {
+								tagEl.classList.toggle("active", tagEl.innerText === t);
+							});
+						};
+						bar.appendChild(span);
+					}
+				}
+
+				/* ---------------- 移动端提示 ---------------- */
+				const ua = navigator.userAgent;
+				if (/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|HUAWEI|HONOR|SM-|SAMSUNG|Xiaomi|Redmi|OPPO|VIVO/i
+					.test(ua)) {
+					let brand = "移动设备";
+					if (/HUAWEI|HONOR/i.test(ua)) brand = "华为/荣耀设备";
+					else if (/SM-|SAMSUNG/i.test(ua)) brand = "三星设备";
+					else if (/Xiaomi|Redmi/i.test(ua)) brand = "小米设备";
+					else if (/OPPO/i.test(ua)) brand = "OPPO设备";
+					else if (/VIVO/i.test(ua)) brand = "VIVO设备";
+					else if (/Android/i.test(ua)) brand = "安卓设备";
+					else if (/iPhone|iPad|iPod/i.test(ua)) brand = "苹果iOS设备";
+					else if (/webOS/i.test(ua)) brand = "webOS设备";
+					else if (/BlackBerry/i.test(ua)) brand = "黑莓设备";
+					else if (/IEMobile/i.test(ua)) brand = "Windows Mobile设备";
+					else if (/Opera Mini/i.test(ua)) brand = "Opera Mini浏览器设备";
+					modal(`检测到您正在使用 ${brand}，建议在 PC 上访问 Jacky 论坛以获得最佳体验！`);
+				}
+
+				/* ---------------- 导航 ---------------- */
+				function goHome() {
+					show("main");
+					loadPosts();
+					loadNewUsers();
+					setActive("homeBtn");
+				}
+
+				$("homeBtn").onclick = goHome;
+				$("editorBtn").onclick = () => {
+					show("editorPage");
+					setActive("editorBtn");
+					renderTagBar();
+				};
+				$("showUsersBtn").onclick = () => {
+					show("userListPage");
+					loadUserList();
+					setActive("showUsersBtn");
+				};
+				$("profileBtn").onclick = () => {
+					if (currentUser) viewUser(currentUser.id);
+					setActive("profileBtn");
+				};
+				$("moreBtn").onclick = () => {
+					$("moreMenu").classList.toggle("hidden");
+				};
+				$("backBtn").onclick = goHome;
+				$("logoutBtn").onclick = () => {
+					currentUser = null;
+					$("nav").classList.add("hidden");
+					show("welcomePage");
+				};
+
+				/* ---------------- 弹窗内容 ---------------- */
+				$("aboutBtn").onclick = () => {
+					document.querySelector(".modalBox").style.width = "800px";
+					modal(`
+<h2>关于</h2>
+<div style="text-align: left;">
+<b>Jacky 论坛 · 远古版体验限时返场</b><br>
+<br>
+<b>【这是什么】</b>这是 2026 年 4 月的远古版论坛复刻演示，时间设定在 2026 年 4 月 20 日。<br>
+<b>【历史】</b>2026.02.28 远古版（用免费文本网站存数据）上线；03.08 小绿书改版并接入数据库；04.06 分页加载与移动端优化。<br>
+<b>【演示版】</b>当前文件不连接任何数据库，帖子、用户、评论、点赞全部为示例数据，仅保存在页面内存中，刷新即恢复。<br>
+<b>【登录】</b>账号密码随便填即可；什么都不填直接点登录，会以 <b>User</b> 的身份进入。<br>
+<br>
+如遇BUG，欢迎汇报至 <a href="mailto:jacky@zhujingqi.com">jacky@zhujingqi.com</a> 或 <a href="https://zhujingqi.com/me/contact.html">联系</a><br>
+</div>
+<h6><a href="#">Jacky 论坛</a> · <a href="https://zhujingqi.com">Zhujingqi</a></h6>
+<h6>© Jacky Forum. All rights reserved.</h6>
+					`);
+				};
+				$("sponsorBtn").onclick = () => {
+					modal(`
+<h2>赞助</h2>
+<a href="https://zhujingqi.com/money.html">点击此处赞助 Jacky</a>
+					`);
+				};
+				/* 注册页已移除，用户协议入口随之隐藏 */
+
+				/* ---------------- 主题 ---------------- */
+				$("lightTheme").onclick = () => {
+					document.body.classList.remove("dark");
+				};
+				$("darkTheme").onclick = () => {
+					document.body.classList.add("dark");
+				};
+				$("sysTheme").onclick = () => {
+					document.body.classList.remove("dark");
+				};
+
+				/* ---------------- 登录（仅界面演示，账号密码随便填） ---------------- */
+				$("loginBtn").onclick = () => {
+					let u = $("loginUser").value.trim() || "User";
+					let p = $("loginPass").value.trim() || "demo";
+					let user = DB.users.find(x => x.name.toLowerCase() === u.toLowerCase());
+					if (!user) {
+						user = {
+							id: nextId(),
+							name: u,
+							pass: p,
+							time: fakeNow().toISOString(),
+							coins: 0,
+							description: ""
+						};
+						DB.users.push(user);
+					}
+					currentUser = user;
+					$("nav").classList.remove("hidden");
+					goHome();
+					modal("欢迎 <b>" + escapeHtml(user.name) + "</b> 来到 <b>Jacky</b> 论坛！<br><small>2026 年 4 月 · 远古版体验</small>");
+				};
+
+				/* ---------------- 金币（示例逻辑） ---------------- */
+				function changeCoins(uid, amount) {
+					const u = findUser(uid);
+					if (!u) return;
+					let newCoins = (u.coins || 0) + amount;
+					if (newCoins < 0) newCoins = 0;
+					u.coins = newCoins;
+					if (currentUser && currentUser.id === uid) {
+						showCoinMsg(amount > 0 ? `金币 +${amount}！` : `金币 -${Math.abs(amount)}！`);
+					}
+				}
+
+				function showCoinMsg(text) {
+					const msg = $("coinMsg");
+					msg.textContent = text;
+					msg.style.opacity = 1;
+					clearTimeout(msg.hideTimeout);
+					msg.hideTimeout = setTimeout(() => {
+						msg.style.opacity = 0;
+					}, 3000);
+				}
+
+				/* ---------------- 发帖 ---------------- */
+				$("sendBtn").onclick = () => {
+					let txt = $("text").value.trim();
+					if (!txt) return;
+					let custom = $("customTag").value.trim();
+					let tag = custom || selectedTags[0] || null;
+					txt = escapeHtml(txt).replace(/\r?\n/g, "<br>");
+					const allow = ["b", "i", "u", "br", "a", "h1", "h2", "h3", "h4", "h5", "h6", "hr", "marquee",
+						"center", "img"
+					];
+					for (let tagName of allow) {
+						const reOpen = new RegExp(`&lt;(${tagName})(\\s[^&gt;]*)?&gt;`, "gi");
+						const reClose = new RegExp(`&lt;/(${tagName})&gt;`, "gi");
+						txt = txt.replace(reOpen, "<$1$2>").replace(reClose, "</$1>");
+					}
+					DB.posts.push({
+						id: nextId(),
+						content: txt,
+						time: fakeNow().toISOString(),
+						author: currentUser.id,
+						tag: tag
+					});
+					$("text").value = "";
+					$("customTag").value = "";
+					goHome();
+					changeCoins(currentUser.id, 5);
+				};
+
+				/* ---------------- 帖子列表 ---------------- */
+				function loadPosts(container = $("posts")) {
+					container.innerHTML = "";
+					const posts = [...DB.posts].sort((a, b) => b.id - a.id);
+					if (!posts.length) {
+						container.innerHTML =
+							"<p style='text-align:center;color:var(--sub);margin-top:20px;'>还没有帖子，来发一条吧～</p>";
+						return;
+					}
+					for (let p of posts) {
+						const author = findUser(p.author);
+						const likeCount = DB.likes.filter(l => l.postid === p.id).length;
+						const liked = DB.likes.some(l => l.postid === p.id && l.liker === currentUser.id);
+						let postDiv = document.createElement("div");
+						postDiv.className = "post";
+						postDiv.innerHTML =
+							'<div class="postHeaderTop"><div class="userInfo">' +
+							'<span class="userLink" data-user="' + p.author + '">' + escapeHtml(author ?
+							author.name : "未知") +
+							'<span class="userLevel">' + getUserLevel(author ? author.coins || 0 : 0) + '</span>' +
+							'</span>' +
+							'<span class="time">' + new Date(p.time).toLocaleString() + '</span>' +
+							'</div></div>' +
+							'<div class="postTags">' + (p.tag ? `<span class="postTag">${escapeHtml(p.tag)}</span>` : "") +
+							'</div>' +
+							'<div class="postContent">' + p.content + '</div>' +
+							'<div class="postActions"><span class="like ' + (liked ? "liked" : "") +
+							'" data-id="' + p.id + '">❤ ' + likeCount + '</span>' +
+							(p.author === currentUser.id ? '<button data-del="' + p.id + '">删除</button>' : "") +
+							'</div>' +
+							'<div class="commentRow"><input data-input="' + p.id + '" placeholder="评论...">' +
+							'<button data-comment="' + p.id + '">发送</button></div>' +
+							'<div class="commentList"></div>';
+						container.appendChild(postDiv);
+						postDiv.querySelector(".like").onclick = () => likePost(p.id);
+						let delBtn = postDiv.querySelector("[data-del]");
+						if (delBtn) delBtn.onclick = () => deletePost(p.id);
+						postDiv.querySelector("[data-comment]").onclick = () => {
+							let text = postDiv.querySelector("[data-input]").value.trim();
+							if (text) addComment(p.id, text);
+						};
+						postDiv.querySelector("[data-input]").addEventListener("keydown", e => {
+							if (e.key === "Enter") {
+								let text = e.target.value.trim();
+								if (text) addComment(p.id, text);
+							}
+						});
+						postDiv.querySelector(".userLink").onclick = () => viewUser(p.author);
+						renderComments(p.id, postDiv.querySelector(".commentList"));
+					}
+				}
+
+				function renderComments(postId, container) {
+					container.innerHTML = "";
+					const list = DB.comments.filter(c => c.postid === postId).sort((a, b) => a.id - b.id);
+					for (let c of list) {
+						const u = findUser(c.author) || {
+							name: "未知",
+							coins: 0
+						};
+						let div = document.createElement("div");
+						div.className = "comment";
+						div.innerHTML =
+							`<b class="userLink" data-user="${c.author}">${escapeHtml(u.name)}` +
+							`<span class="userLevel">` + getUserLevel(u.coins || 0) + `</span>` + `</b>` +
+							`: ${c.content}` +
+							(c.author === currentUser.id ?
+								`<button class="commentDel" data-cdel="${c.id}">删除</button>` : "");
+						container.appendChild(div);
+						div.querySelector(".userLink").onclick = () => viewUser(c.author);
+						let del = div.querySelector("[data-cdel]");
+						if (del) del.onclick = () => {
+							DB.comments = DB.comments.filter(x => x.id !== c.id);
+							renderComments(postId, container);
+							changeCoins(currentUser.id, -3);
+						};
+					}
+				}
+
+				function addComment(id, text) {
+					DB.comments.push({
+						id: nextId(),
+						postid: id,
+						content: text,
+						author: currentUser.id,
+						time: fakeNow().toISOString()
+					});
+					loadPosts();
+					changeCoins(currentUser.id, 3);
+				}
+
+				function likePost(id) {
+					const existing = DB.likes.find(l => l.postid === id && l.liker === currentUser.id);
+					if (existing) {
+						DB.likes = DB.likes.filter(l => l !== existing);
+						changeCoins(currentUser.id, -1);
+					} else {
+						DB.likes.push({
+							id: nextId(),
+							postid: id,
+							liker: currentUser.id
+						});
+						changeCoins(currentUser.id, 1);
+					}
+					loadPosts();
+				}
+
+				function deletePost(id) {
+					let penalty = -5;
+					penalty -= DB.comments.filter(c => c.postid === id && c.author === currentUser.id).length * 3;
+					penalty -= DB.likes.filter(l => l.postid === id && l.liker === currentUser.id).length * 1;
+					changeCoins(currentUser.id, penalty);
+					DB.posts = DB.posts.filter(p => p.id !== id);
+					DB.comments = DB.comments.filter(c => c.postid !== id);
+					DB.likes = DB.likes.filter(l => l.postid !== id);
+					loadPosts();
+				}
+
+				/* ---------------- 侧栏：新用户 ---------------- */
+				function loadNewUsers(limit = 5) {
+					const container = $("newUsers");
+					const users = [...DB.users]
+						.sort((a, b) => new Date(b.time) - new Date(a.time))
+						.slice(0, limit);
+					container.innerHTML = "<h3>欢迎新用户</h3>";
+					for (let u of users) {
+						let div = document.createElement("div");
+						div.className = "newUserItem";
+						div.innerHTML = `<span>${escapeHtml(u.name)}</span>`;
+						div.onclick = () => viewUser(u.id);
+						container.appendChild(div);
+					}
+				}
+
+				/* ---------------- 排行榜 ---------------- */
+				function loadUserList() {
+					let box = $("userItems");
+					const data = [...DB.users].sort((a, b) => {
+						let coinsA = a.coins || 0;
+						let coinsB = b.coins || 0;
+						if (coinsB !== coinsA) return coinsB - coinsA;
+						return a.name.localeCompare(b.name);
+					});
+					box.innerHTML = "";
+					for (let u of data) {
+						let div = document.createElement("div");
+						div.className = "userItem";
+						div.innerHTML =
+							`<div style="flex:1">${escapeHtml(u.name)} <span class="userLevel">${getUserLevel(u.coins || 0)}</span></div>` +
+							`<div style="width:150px;text-align:right;">${u.coins || 0}</div>`;
+						div.onclick = () => viewUser(u.id);
+						box.appendChild(div);
+					}
+				}
+
+				/* ---------------- 个人主页 ---------------- */
+				function viewUser(uid) {
+					const user = findUser(uid);
+					if (!user) return;
+					const container = $("userPosts");
+					$("pname").innerHTML = escapeHtml(user.name) + " " +
+						`<span class="userLevel">${getUserLevel(user.coins || 0)}</span>` +
+						"&ensp;<button class='helpBtn' id='levelBtn'>?</button>";
+					$("moreInfo").innerHTML =
+						"金币：" + (user.coins || 0) +
+						"&ensp;<button class='helpBtn' id='coinBtn'>?</button>" +
+						"&emsp;&emsp;注册时间：" + new Date(user.time).toLocaleString();
+					$("levelBtn").onclick = () => {
+						document.querySelector(".modalBox").style.width = "600px";
+						modal(`
+					<h3>等级规则</h3>
+					<p>1. 等级分为 LV0-LV5 共 6 个等级</p>
+					<p>2. 不同等级会有不同颜色区分</p>
+					<p>3. 金币到达某数量后，自动升级</p>
+					<p>4. 获取金币并提升等级吧！</p>
+						`);
+					};
+					$("coinBtn").onclick = () => {
+						document.querySelector(".modalBox").style.width = "600px";
+						modal(`
+					<h3>金币规则</h3>
+					<p>1. 发布 +5 金币</p>
+					<p>2. 评论 +3 金币</p>
+					<p>3. 点赞 +1 金币</p>
+					<p>4. 删除帖子、内容或取消点赞，减少对应数量金币</p>
+						`);
+					};
+					container.innerHTML = "";
+					const posts = DB.posts.filter(p => p.author === uid).sort((a, b) => b.id - a.id);
+					if (!posts.length) {
+						container.innerHTML =
+							"<p style='text-align:center;color:var(--sub);margin-top:20px;'>这个人还没有发过帖子。</p>";
+					}
+					for (let p of posts) {
+						let div = document.createElement("div");
+						div.className = "post";
+						div.innerHTML = p.content;
+						container.appendChild(div);
+					}
+					const isMe = currentUser && uid === currentUser.id;
+					$("logoutBtn").style.display = isMe ? "inline-block" : "none";
+					$("userDescription").innerText = user.description || "暂无简介";
+					if (isMe) {
+						let editBtn = document.createElement("button");
+						editBtn.innerText = "编辑";
+						let btnContainer = document.createElement("div");
+						btnContainer.style.display = "flex";
+						btnContainer.style.justifyContent = "flex-end";
+						btnContainer.appendChild(editBtn);
+						$("userDescription").appendChild(btnContainer);
+						editBtn.onclick = () => {
+							document.querySelector(".modalBox").style.width = "400px";
+							$("modalText").innerHTML = `
+					            <h3>编辑个人简介</h3>
+					            <textarea id="descTextarea" maxlength="500" style="height:120px;">${escapeHtml(user.description || "")}</textarea>
+					            <div style="margin-top:10px;"><button id="saveDescBtn">保存</button></div>
+					        `;
+							$("modal").classList.remove("hidden");
+							$("saveDescBtn").onclick = () => {
+								const newDesc = $("descTextarea").value.trim();
+								user.description = newDesc;
+								if (currentUser.id === user.id) currentUser.description = newDesc;
+								$("userDescription").innerText = newDesc || "暂无简介";
+								$("modal").classList.add("hidden");
+							};
+						};
+					}
+					show("profilePage");
+				}
+
+				/* ---------------- 今日运势（纯前端演示） ---------------- */
+				const levels = ["大吉", "吉", "中平", "凶", "大凶"];
+				const things = [
+					"发帖", "评论", "点赞", "写代码", "刷题", "学习", "找 BUG", "早睡", "熬夜", "打游戏",
+					"看手机", "上学", "写作业", "重启电脑", "清理桌面", "探索网站", "赞助杰基", "看排行榜",
+					"装呆", "装酷", "发呆", "思考人生", "怀疑人生", "数键盘上的按键（有几个呢？）",
+					"等待管理员上线", "万事皆宜", "万事不宜"
+				];
+
+				function stringToSeed(str) {
+					let hash = 0;
+					for (let i = 0; i < str.length; i++) {
+						hash = str.charCodeAt(i) + ((hash << 5) - hash);
+					}
+					return Math.abs(hash);
+				}
+
+				function seededRandom(seed) {
+					seed = (seed * 9301 + 49297) % 233280;
+					return seed / 233280;
+				}
+
+				function getDailyFortune(username) {
+					const d = fakeNow();
+					const dateStr = d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+					const seed = stringToSeed(username + dateStr);
+					const r1 = seededRandom(seed);
+					const level = levels[Math.floor(r1 * levels.length)];
+					const r2 = seededRandom(seed + 1);
+					let goodIndex = Math.floor(r2 * things.length);
+					const r3 = seededRandom(seed + 2);
+					let badIndex = Math.floor(r3 * things.length);
+					if (goodIndex === badIndex) {
+						badIndex = (badIndex + 1) % things.length;
+					}
+					return {
+						level: level,
+						good: things[goodIndex],
+						bad: things[badIndex]
+					};
+				}
+
+				$("fortuneBtn").onclick = function() {
+					if (!currentUser) return;
+					const f = getDailyFortune(currentUser.name);
+					const colors = {
+						"大吉": "gold",
+						"吉": "green",
+						"中平": "gray",
+						"凶": "red",
+						"大凶": "darkred"
+					};
+					const levelEl = $("fortuneLevel");
+					levelEl.innerText = f.level;
+					levelEl.style.color = colors[f.level];
+					$("fortuneGood").innerText = f.good;
+					$("fortuneBad").innerText = f.bad;
+					$("fortuneResult").style.display = "block";
+					this.style.display = "none";
+				};
+			});
+			document.addEventListener("contextmenu", e => e.preventDefault());
+			/*© Jacky Forum. All rights reserved.*/
+		</script>
+	</body>
+</html>
