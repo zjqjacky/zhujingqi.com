@@ -1,9 +1,9 @@
 // 防止请求期间重复提交（连点按钮、连按回车都会命中）
 let commentBusy = false;
 
-// 评论是纯文本：服务端原样入库（不再做 HTML 转义），历史数据里残留的
-// &amp; / &lt; / &gt; 等实体已经一次性迁移回真实字符。展示时用 textContent，
-// 只额外把 :emoji: 短代码渲染成表情图片，其它一律不做解析。
+// 评论内容原样入库（不做 HTML 转义），历史数据里残留的实体已一次性迁移回真实字符。
+// 展示时一律先用 textContent 写入，再只对文本做 @提及、:emoji:、链接三种渲染；
+// 不会把评论内容当 HTML 解析（标签保持字面量显示）。
 
 function parseCommentContent(content) {
 	const match = String(content || "").match(/^\[reply:(\d+)\]\s*/);
@@ -82,10 +82,12 @@ async function renderComments(postId, container, comments, postAuthorId) {
 								</span>
 								<div class="commentChildren" data-children-of="${c.id}" style="width:100%"></div>`;
 			const contentEl = div.querySelector(".commentContent");
-			// 评论是纯文本：只交给 textContent，不解析 @、链接或 HTML；表情短代码除外
+			// 先按纯文本写入（不解析 HTML、不做实体转义），再渲染 @提及 / 表情 / 链接
 			contentEl.textContent = c._text || "";
 			parentEl.appendChild(div);
-			renderEmojis(contentEl);
+			linkifyMentions(div);
+			renderEmojis(div);
+			linkifyUrls(div);
 			const userLink = div.querySelector(".userLink");
 			if (userLink) {
 				userLink.onclick = () => viewUser(c.author);
