@@ -7,8 +7,8 @@ function isAdmin(user) {
 	return user?.role?.includes?.('owner') || user?.role?.includes?.('admin');
 }
 
-// 公告只能由站长 Jacky（id=12）发布：管理员、绿 V 等其他角色都不行。
-const ANNOUNCEMENT_AUTHOR_ID = 12;
+// 公告只能由站长 Jacky（id=10）发布：管理员、绿 V 等其他角色都不行。
+const ANNOUNCEMENT_AUTHOR_ID = 10;
 function canPostAnnouncement(user) {
 	return !!user && Number(user.id) === ANNOUNCEMENT_AUTHOR_ID;
 }
