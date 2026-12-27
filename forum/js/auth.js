@@ -71,11 +71,17 @@ $("loginBtn").onclick = async () => {
 		if (data.name) localStorage.setItem("forumName_" + data.id, data.name);
 		showLoggedFeatures();
 		$("nav").classList.remove("hidden");
-		show("main");
-		renderPostFilters();
-		syncLayoutMode();
-		syncLayoutBtn();
-		loadFeedPage(1);
+		const hashPage = getHashPage();
+		if (hashPage && hashPage !== "welcomePage" && hashPage !== "registerPage") {
+			// 从 /forum/#editor 等深链跳到登录页的，登录成功后继续去原目标页
+			openHashPage(hashPage);
+		} else {
+			show("main");
+			renderPostFilters();
+			syncLayoutMode();
+			syncLayoutBtn();
+			loadFeedPage(1);
+		}
 		showLoginWelcome(data);
 	} catch (e) {
 		const msg = e.message;
@@ -142,7 +148,7 @@ async function submitNewPost() {
 	closeEmojiPicker();
 	let custom = $("customTag").value.trim();
 	let tag = custom || selectedTags[0] || null;
-	if (tag === "公告" && !isAdmin(currentUser)) {
+	if (tag === "公告" && !canPostAnnouncement(currentUser)) {
 		return modalText(t("post_announce_forbidden"));
 	}
 	txt = sanitizePostHtml(txt);

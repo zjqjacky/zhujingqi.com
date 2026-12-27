@@ -7,6 +7,12 @@ function isAdmin(user) {
 	return user?.role?.includes?.('owner') || user?.role?.includes?.('admin');
 }
 
+// 公告只能由站长 Jacky（id=12）发布：管理员、绿 V 等其他角色都不行。
+const ANNOUNCEMENT_AUTHOR_ID = 12;
+function canPostAnnouncement(user) {
+	return !!user && Number(user.id) === ANNOUNCEMENT_AUTHOR_ID;
+}
+
 const ROLE_CONFIG = {
 	owner: {
 		label: 'V',
@@ -51,4 +57,3 @@ function getRoleBadge(user) {
 
 // 商品清单不写在前端：价格、种类、十连价都由服务端提供
 // （GET /api/shop/items），避免前后端两份价格漂移。
-

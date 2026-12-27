@@ -298,7 +298,7 @@ function escapeAttr(s) {
 						box.style.width = "400px";
 							$("modalText").innerHTML = `
 								<h3>${t("profile_edit_desc")}</h3>
-								<textarea id="descTextarea" maxlength="500" style="height:120px;">${escapeHtml(user.description || "")}</textarea>
+								<textarea id="descTextarea" maxlength="500" data-mention-input="1" style="height:120px;">${escapeHtml(user.description || "")}</textarea>
 								<div style="margin-top:10px;"><button id="saveDescBtn">${t("profile_save")}</button></div>
 							`;
 						$("modal").classList.remove("hidden");
@@ -313,7 +313,7 @@ function escapeAttr(s) {
 							}
 							currentUser.description = newDesc;
 							const bio = document.getElementById("profileBio");
-							if (bio) bio.innerHTML = sanitizePostHtml(newDesc || t("profile_no_desc"));
+							if (bio) await renderBioContent(bio, newDesc || t("profile_no_desc"));
 							$("modal").classList.add("hidden");
 						};
 					};
@@ -403,6 +403,19 @@ function escapeAttr(s) {
 	// }
 }
 
+/**
+ * 个人简介支持 @提及：先走原有白名单清理，再把真实存在的账号名变成可点击链接。
+ * 只做展示层链接化，简介文本仍按原样保存。
+ */
+async function renderBioContent(el, text) {
+	if (!el) return;
+	el.innerHTML = sanitizePostHtml(text || t("profile_no_desc"));
+	if (!/[@＠]/.test(el.textContent || "")) return;
+	await ensureAllUsersCache();
+	if (!el.isConnected) return;
+	linkifyMentions(el);
+}
+
 async function viewUser(uid) {
 	show("profilePage");
 	$("profileAvatar").src = "assets/img/head.svg";
@@ -474,7 +487,7 @@ async function viewUser(uid) {
 					`;
 					renderLevelProgress(userLevelCoins(user));
 					const bio = document.getElementById("profileBio");
-					bio.innerHTML = sanitizePostHtml(user.description || t("profile_no_desc"));
+					await renderBioContent(bio, user.description || t("profile_no_desc"));
 					if (isSelf) {
 						const editBio = document.createElement("button");
 						editBio.className = "bioEditBtn";
@@ -484,7 +497,7 @@ async function viewUser(uid) {
 							box.style.width = "400px";
 							$("modalText").innerHTML = `
 								<h3>${t("profile_edit_desc")}</h3>
-							<textarea id="descTextarea" maxlength="500" style="height:120px;">${escapeHtml(user.description || "")}</textarea>
+							<textarea id="descTextarea" maxlength="500" data-mention-input="1" style="height:120px;">${escapeHtml(user.description || "")}</textarea>
 								<div style="margin-top:10px;"><button id="saveDescBtn">${t("profile_save")}</button></div>
 							`;
 							$("modal").classList.remove("hidden");
@@ -498,7 +511,7 @@ async function viewUser(uid) {
 									return modalText(t("save_fail", e.message));
 								}
 								currentUser.description = newDesc;
-								bio.innerHTML = sanitizePostHtml(newDesc || t("profile_no_desc"));
+								await renderBioContent(bio, newDesc || t("profile_no_desc"));
 								if (editBio) {
 									const eb = document.createElement("button");
 									eb.className = "bioEditBtn";

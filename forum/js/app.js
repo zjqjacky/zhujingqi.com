@@ -51,10 +51,13 @@ refreshUILanguage(true);
 				const initialUid = getUrlParam("uid");
 				const initialQ = getUrlParam("q");
 				const initialD = getUrlParam("d");
+				const initialHashPage = getHashPage();
 				if (initialPid) {
 					openSinglePost(Number(initialPid)).catch(() => { modal(t("post_not_found")); show("main"); });
 				} else if (initialUid) {
 					viewUser(Number(initialUid));
+				} else if (initialHashPage && openHashPage(initialHashPage)) {
+					// /forum/#editor、/forum/#discover 等直接打开对应页面
 				} else {
 					show("main");
 					if (initialQ) {
@@ -78,22 +81,36 @@ refreshUILanguage(true);
 		const guestUid = getUrlParam("uid");
 		const guestQ = getUrlParam("q");
 		const guestD = getUrlParam("d");
+		const guestHashPage = !guestPid && !guestUid ? getHashPage() : null;
 		localStorage.removeItem("loginUser");
 		localStorage.removeItem("token");
 		hideLoggedFeatures();
 		$("nav").classList.remove("hidden");
-		show("main");
-		renderPostFilters();
-		syncLayoutMode();
-		syncLayoutBtn();
-		syncUrlFromQuery();
-		loadPosts(1);
-		if (guestPid) {
-			const pid = Number(guestPid);
-			if (!isNaN(pid)) openSinglePost(pid).catch(() => { modal(t("post_not_found")); show("main"); });
-		} else if (guestUid) {
-			const userId = Number(guestUid);
-			if (!isNaN(userId)) viewUser(userId);
+		if (guestHashPage && guestHashPage !== "welcomePage" && guestHashPage !== "registerPage") {
+			if (guestHashPage === "discoverPage") {
+				openHashPage(guestHashPage);
+			} else {
+				// 访客打开需要登录的页面：先登录，地址里的 hash 保留，登录后继续跳转
+				const wantedHash = location.hash;
+				show("welcomePage");
+				history.replaceState(null, "", location.pathname + wantedHash);
+			}
+		} else if (guestHashPage) {
+			openHashPage(guestHashPage);
+		} else {
+			show("main");
+			renderPostFilters();
+			syncLayoutMode();
+			syncLayoutBtn();
+			syncUrlFromQuery();
+			loadPosts(1);
+			if (guestPid) {
+				const pid = Number(guestPid);
+				if (!isNaN(pid)) openSinglePost(pid).catch(() => { modal(t("post_not_found")); show("main"); });
+			} else if (guestUid) {
+				const userId = Number(guestUid);
+				if (!isNaN(userId)) viewUser(userId);
+			}
 		}
 	} finally {
 		mask.dataset.done = "1";

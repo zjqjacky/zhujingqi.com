@@ -97,11 +97,9 @@ async function renderComments(postId, container, comments, postAuthorId) {
 								</span>
 								<div class="commentChildren" data-children-of="${c.id}" style="width:100%"></div>`;
 			const contentEl = div.querySelector(".commentContent");
+			// 评论是纯文本：只交给 textContent，不解析 @、表情、链接或 HTML
 			contentEl.textContent = c._text || "";
 			parentEl.appendChild(div);
-			linkifyMentions(div);
-			renderEmojis(div);
-			linkifyUrls(div);
 			const userLink = div.querySelector(".userLink");
 			if (userLink) {
 				userLink.onclick = () => viewUser(c.author);
@@ -423,4 +421,3 @@ async function deletePost(id) {
 		loadPosts(postPage);
 	};
 }
-

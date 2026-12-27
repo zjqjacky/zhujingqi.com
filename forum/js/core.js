@@ -315,6 +315,63 @@ const PAGE_ORDER = ["welcomePage", "registerPage", "main", "editorPage", "userLi
 	"profilePage", "postPage"
 ];
 
+/* ===== Hash 深链 =====
+   独立页面各用一个 hash 直接打开，例如 /forum/#editor、/forum/#discover。
+   首页（?q=/?d=）、个人主页（?uid=）、单帖（?pid=）继续走查询参数，
+   不参与 hash 路由，避免覆盖它们自己的地址。 */
+const HASH_PAGES = {
+	"#editor": "editorPage",
+	"#discover": "discoverPage",
+	"#rank": "userListPage",
+	"#ranking": "userListPage",
+	"#users": "userListPage",
+	"#login": "welcomePage",
+	"#register": "registerPage"
+};
+const PAGE_HASHES = {
+	editorPage: "#editor",
+	discoverPage: "#discover",
+	userListPage: "#rank",
+	welcomePage: "#login",
+	registerPage: "#register"
+};
+function getHashPage(hash) {
+	const key = String(hash == null ? location.hash : hash).toLowerCase();
+	if (!key || key === "#") return null;
+	return HASH_PAGES[key.startsWith("#") ? key : "#" + key] || null;
+}
+/** 打开 hash 对应的页面，并完成该页面原本由导航按钮负责的初始化。 */
+function openHashPage(page) {
+	if (!page) return false;
+	if (page === "editorPage") {
+		if (!currentUser) {
+			show("welcomePage");
+			return true;
+		}
+		show("editorPage");
+		setActive("editorBtn");
+		renderTagBar();
+	} else if (page === "discoverPage") {
+		show("discoverPage");
+		setActive("discoverBtn");
+	} else if (page === "userListPage") {
+		if (!currentUser) {
+			show("welcomePage");
+			return true;
+		}
+		show("userListPage");
+		loadNewUsers();
+		setupRankToggle();
+		loadUserList();
+		setActive("showUsersBtn");
+	} else if (page === "welcomePage" || page === "registerPage") {
+		show(page);
+	} else {
+		return false;
+	}
+	return true;
+}
+
 function show(p) {
 	const prev = currentPage;
 	currentPage = p;
@@ -345,11 +402,26 @@ function show(p) {
 	// 登录/注册页隐藏底部导航栏，其他页面显示（已登录或访客模式下）
 	const isAuthPage = p === "welcomePage" || p === "registerPage";
 	if ($("nav")) $("nav").classList.toggle("hidden", isAuthPage);
+	// profilePage / postPage 的 ?uid= / ?pid= 由 viewUser / openSinglePost 自己维护
 	if (p !== "profilePage" && p !== "postPage") {
-	history.replaceState(null, "", location.pathname);
-}
+		history.replaceState(null, "", location.pathname + (PAGE_HASHES[p] || ""));
+	}
 }
 window.show = show;
+
+window.addEventListener("hashchange", () => {
+	const page = getHashPage();
+	if (!page) return;
+	// 访客点开需要登录的 hash：回到登录页，但保留他想要的地址，登录后继续跳转
+	if (guestMode && page !== "discoverPage" && page !== "welcomePage" && page !== "registerPage") {
+		const wantedHash = location.hash;
+		show("welcomePage");
+		history.replaceState(null, "", location.pathname + wantedHash);
+		return;
+	}
+	if (page === currentPage) return;
+	openHashPage(page);
+});
 
 function refreshUILanguage(skipReload = false) {
 	document.title = PAGE_TITLE_TRANS[currentLang] || PAGE_TITLE_TRANS.zh;

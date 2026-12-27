@@ -1492,11 +1492,11 @@ const TRANSLATIONS = {
 		"zh-TW": "公告"
 	},
 	post_announce_forbidden: {
-		zh: "只有站长或管理员可以发布公告",
-		en: "Only the owner or admins can post announcements",
-		es: "Solo el propietario o los administradores pueden publicar anuncios",
-		de: "Nur der Eigentümer oder Administratoren können Ankündigungen veröffentlichen",
-		"zh-TW": "只有站長或管理員可以發布公告"
+		zh: "只有 Jacky 可以发布公告",
+		en: "Only Jacky can post announcements",
+		es: "Solo Jacky puede publicar anuncios",
+		de: "Nur Jacky kann Ankündigungen veröffentlichen",
+		"zh-TW": "只有 Jacky 可以發布公告"
 	},
 	filter_other: {
 		zh: "其它",
