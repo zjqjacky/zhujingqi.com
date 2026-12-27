@@ -119,8 +119,8 @@ window.closeViewer = function() {
 	document.getElementById("viewer").style.display = "none";
 };
 document.addEventListener("click", e => {
-	if (!e.target.closest(".shareBtnWrapper")) {
-		document.querySelectorAll(".sharePopover.show").forEach(p => p.classList.remove("show"));
+	if (!e.target.closest(".postMenuWrap")) {
+		document.querySelectorAll(".postMenuPopover.show").forEach(p => p.classList.remove("show"));
 	}
 });
 

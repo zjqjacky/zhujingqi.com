@@ -1607,13 +1607,13 @@ body.dark .post.custom-bg::before {
 	flex-shrink: 0;
 }
 
-.shareBtnWrapper {
+.postMenuWrap {
 	position: relative;
 	flex-shrink: 0;
 	margin-right: 4px;
 }
 
-.shareBtn {
+.postMenuBtn {
 	width: 26px;
 	height: 26px;
 	border-radius: 50%;
@@ -1630,11 +1630,11 @@ body.dark .post.custom-bg::before {
 	transition: opacity .15s;
 }
 
-.shareBtn:hover {
+.postMenuBtn:hover {
 	opacity: 1;
 }
 
-.sharePopover {
+.postMenuPopover {
 	position: absolute;
 	top: calc(100% + 4px);
 	right: 0;
@@ -1649,11 +1649,11 @@ body.dark .post.custom-bg::before {
 	overflow: hidden;
 }
 
-.sharePopover.show {
+.postMenuPopover.show {
 	display: block;
 }
 
-.sharePopover button {
+.postMenuPopover button {
 	display: block;
 	width: 100%;
 	padding: 6px 16px;
@@ -1666,8 +1666,58 @@ body.dark .post.custom-bg::before {
 	white-space: nowrap;
 }
 
-.sharePopover button:hover {
+.postMenuPopover button:hover {
 	background: var(--bg2);
+}
+
+.postMenuPopover button:disabled {
+	opacity: .45;
+	cursor: not-allowed;
+}
+
+.postMenuPopover button:disabled:hover {
+	background: transparent;
+}
+
+.postMenuPopover [data-pin-action] {
+	color: #b45309;
+	font-weight: 600;
+}
+
+body.dark .postMenuPopover [data-pin-action] {
+	color: #fbbf24;
+}
+
+.postMenuPinSlot:not(:empty) {
+	border-bottom: 1px solid var(--border);
+	margin-bottom: 4px;
+	padding-bottom: 4px;
+}
+
+/* 置顶标记只在 @某人 的帖子列表中出现（由后端 pinned 字段控制） */
+.post.pinnedPost {
+	border: 1px solid #f59e0b;
+	box-shadow: 0 8px 15px rgba(0, 0, 0, .1);
+}
+
+.pinnedBadge {
+	display: inline-flex;
+	align-items: center;
+	padding: 2px 10px;
+	border: 1px solid #f59e0b;
+	border-radius: 999px;
+	background: transparent;
+	color: #b45309;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1.6;
+	letter-spacing: .02em;
+	cursor: default;
+	white-space: nowrap;
+}
+
+body.dark .pinnedBadge {
+	color: #fbbf24;
 }
 
 .postContent {

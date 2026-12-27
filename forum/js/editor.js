@@ -21,11 +21,13 @@ $("logoutBtn").onclick = () => {
 	localStorage.removeItem("loginUser");
 	localStorage.removeItem("token");
 	currentUser = null;
+	if (typeof resetMyPinnedIds === "function") resetMyPinnedIds();
 	enterGuestMode();
 };
 $("backBtn").onclick = () => {
 	show("main");
 	renderPostFilters();
+	syncUrlFromQuery();
 	loadPosts(postPage);
 	setActive("homeBtn");
 	loadAnnouncements();
@@ -33,6 +35,7 @@ $("backBtn").onclick = () => {
 $("postBackBtn").onclick = () => {
 	show("main");
 	renderPostFilters();
+	syncUrlFromQuery();
 	loadPosts(postPage);
 	setActive("homeBtn");
 	loadAnnouncements();

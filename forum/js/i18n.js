@@ -2149,6 +2149,90 @@ const TRANSLATIONS = {
 		de: "Bitte zuerst die Verifizierung abschließen",
 		"zh-TW": "請先完成人機驗證"
 	},
+	post_more: {
+		zh: "更多操作",
+		en: "More",
+		es: "Más",
+		de: "Mehr",
+		"zh-TW": "更多操作"
+	},
+	pin_post: {
+		zh: "置顶此帖",
+		en: "Pin this post",
+		es: "Fijar esta publicación",
+		de: "Beitrag anpinnen",
+		"zh-TW": "置頂此貼"
+	},
+	unpin_post: {
+		zh: "取消置顶",
+		en: "Unpin",
+		es: "Desanclar",
+		de: "Anpinnen aufheben",
+		"zh-TW": "取消置頂"
+	},
+	pin_move_up: {
+		zh: "上移一位",
+		en: "Move up",
+		es: "Subir",
+		de: "Nach oben",
+		"zh-TW": "上移一位"
+	},
+	pin_move_down: {
+		zh: "下移一位",
+		en: "Move down",
+		es: "Bajar",
+		de: "Nach unten",
+		"zh-TW": "下移一位"
+	},
+	pin_limit_reached: {
+		zh: "最多置顶 3 篇",
+		en: "You can pin up to 3 posts",
+		es: "Puedes fijar hasta 3 publicaciones",
+		de: "Du kannst höchstens 3 Beiträge anpinnen",
+		"zh-TW": "最多置頂 3 篇"
+	},
+	pinned_badge: {
+		zh: "置顶 #{0}",
+		en: "Pinned #{0}",
+		es: "Fijado #{0}",
+		de: "Angepinnt #{0}",
+		"zh-TW": "置頂 #{0}"
+	},
+	pin_success: {
+		zh: "已置顶",
+		en: "Pinned",
+		es: "Fijado",
+		de: "Angepinnt",
+		"zh-TW": "已置頂"
+	},
+	unpin_success: {
+		zh: "已取消置顶",
+		en: "Unpinned",
+		es: "Desanclado",
+		de: "Anpinnen aufgehoben",
+		"zh-TW": "已取消置頂"
+	},
+	pin_order_success: {
+		zh: "置顶顺序已更新",
+		en: "Pin order updated",
+		es: "Orden de fijados actualizado",
+		de: "Reihenfolge aktualisiert",
+		"zh-TW": "置頂順序已更新"
+	},
+	pin_failed: {
+		zh: "置顶失败",
+		en: "Pin failed",
+		es: "Error al fijar",
+		de: "Anpinnen fehlgeschlagen",
+		"zh-TW": "置頂失敗"
+	},
+	pin_only_own: {
+		zh: "只能置顶自己的帖子",
+		en: "You can only pin your own posts",
+		es: "Solo puedes fijar tus propias publicaciones",
+		de: "Du kannst nur eigene Beiträge anpinnen",
+		"zh-TW": "只能置頂自己的貼文"
+	},
 };
 const PAGE_TITLE_TRANS = {
 	zh: "Jacky 论坛 - Zhujingqi",

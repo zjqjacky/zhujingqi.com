@@ -65,6 +65,7 @@ $("loginBtn").onclick = async () => {
 			pass: p
 		});
 		currentUser = data;
+		if (typeof loadMyPinnedIds === "function") loadMyPinnedIds();
 		localStorage.setItem("loginUser", data.id);
 		if (data.token) localStorage.setItem("token", data.token);
 		if (data.avatar) localStorage.setItem("forumAvatar", data.avatar);
@@ -105,7 +106,7 @@ document.addEventListener("click", e => {
 	if (target.closest("button") || target.closest("input") || target.closest("textarea") ||
 		target.closest(
 			"select") || target.closest(".postTag") || target.closest(".postTagChip") ||
-		target.closest(".shareBtnWrapper")) {
+			target.closest(".postMenuWrap")) {
 		e.preventDefault();
 		e.stopPropagation();
 		modal(t("guest_modal_title"));

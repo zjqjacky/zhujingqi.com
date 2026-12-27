@@ -44,6 +44,7 @@ refreshUILanguage(true);
 			}
 			if (data) {
 				currentUser = data;
+				if (typeof loadMyPinnedIds === "function") loadMyPinnedIds();
 				if (data.name) localStorage.setItem("forumName_" + data.id, data.name);
 				if (data.avatar) localStorage.setItem("forumAvatar", data.avatar);
 				$("nav").classList.remove("hidden");
@@ -99,7 +100,8 @@ refreshUILanguage(true);
 			openHashPage(guestHashPage);
 		} else {
 			show("main");
-			renderPostFilters();
+			if (guestQ) applyQuery(guestQ);
+			else renderPostFilters();
 			syncLayoutMode();
 			syncLayoutBtn();
 			syncUrlFromQuery();

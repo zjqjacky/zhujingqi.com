@@ -123,8 +123,9 @@ async function openSinglePost(postId) {
 		'<span>' + getRoleBadge(post.users) + '</span>' +
 		'</span>' +
 		'<span class="time">' + new Date(post.time).toLocaleString() + '</span>' +
-		(guestMode ? '' : '<div class="shareBtnWrapper"><button class="shareBtn" data-share="' + post
-			.id + '">+</button><div class="sharePopover"><button data-copy="' + post.id +
+		(guestMode ? '' : '<div class="postMenuWrap"><button class="postMenuBtn" type="button" data-post-menu="' + post
+			.id + '" aria-label="' + escapeAttr(t("post_more")) + '" title="' + escapeAttr(t("post_more")) + '">+</button>' +
+			'<div class="postMenuPopover"><div class="postMenuPinSlot"></div><button type="button" data-copy="' + post.id +
 			'">' + t("post_share") + '</button></div></div>') +
 		'</div></div>' +
 		'<div class="postTags">' +
@@ -199,22 +200,8 @@ async function openSinglePost(postId) {
 		};
 		const delBtn = postDiv.querySelector("[data-del]");
 		if (delBtn) delBtn.onclick = () => deletePost(post.id);
-		const shareBtn = postDiv.querySelector("[data-share]");
-		if (shareBtn) {
-			shareBtn.onclick = e => {
-				e.stopPropagation();
-				const pop = shareBtn.nextElementSibling;
-				pop.classList.toggle("show");
-			};
-			const copyBtn = shareBtn.nextElementSibling.querySelector("[data-copy]");
-			copyBtn.onclick = e => {
-				e.stopPropagation();
-				const url = location.href.split('?')[0] + '?pid=' + copyBtn.dataset.copy;
-				navigator.clipboard.writeText(url);
-				showCoinMsg(t("copied_link_msg"));
-				shareBtn.nextElementSibling.classList.remove("show");
-			};
-		}
+		const postMenuBtn = postDiv.querySelector(".postMenuBtn");
+		if (postMenuBtn) postMenuBtn.onclick = e => togglePostMenu(e, postMenuBtn, post.id, post.author);
 		const submit = () => {
 			const text = postDiv.querySelector("[data-input]")?.value.trim();
 			if (text) addComment(post.id, text, post.author);

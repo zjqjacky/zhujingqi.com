@@ -544,6 +544,7 @@ async function viewUser(uid) {
 						loadAnnouncements();
 						activePostTag = "全部";
 						renderPostFilters();
+						syncUrlFromQuery();
 						loadPosts(1);
 						setActive("homeBtn");
 					};

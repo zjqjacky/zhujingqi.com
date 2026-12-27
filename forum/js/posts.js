@@ -99,6 +99,7 @@ function renderPostFilters() {
 			activePostDay = "";
 			$("postSearch").value = "";
 			renderPostFilters();
+			syncUrlFromQuery();
 			loadStats();
 			loadPosts(1);
 		};
@@ -139,11 +140,14 @@ function applyQuery(raw) {
 	renderPostFilters();
 }
 function syncUrlFromQuery() {
-	const params = new URLSearchParams();
-	if (postSearch) params.set("q", postSearch);
-	if (activePostDay) params.set("d", activePostDay);
-	const qs = params.toString();
-	history.pushState(null, "", qs ? ("?" + qs) : window.location.pathname);
+	const parts = [];
+	// 保留 @ 字符，地址栏显示成 ?q=@Jacky 而不是 ?q=%40Jacky
+	if (postSearch) parts.push("q=" + encodeURIComponent(postSearch).replace(/%40/g, "@"));
+	if (activePostDay) parts.push("d=" + encodeURIComponent(activePostDay));
+	const qs = parts.join("&");
+	const target = qs ? ("?" + qs) : window.location.pathname;
+	if (target === window.location.pathname + window.location.search) return;
+	history.pushState(null, "", target);
 }
 async function renderPostTimeline() {
 	const el = $("postTimeline");
@@ -280,6 +284,155 @@ async function getFollowedIds() {
 	}
 	return followedIdsCache;
 }
+
+/* ===== 我的置顶帖 =====
+   置顶只影响「@某人」视图：后端会把置顶帖排在最前并标记 pinned / pinOrder。
+   普通信息流不显示置顶标记；帖子的 + 菜单只负责置顶、取消置顶和上移/下移排序。 */
+let myPinnedIds = [];
+let myPinnedIdsOwner = null;
+let myPinnedIdsPromise = null;
+
+function resetMyPinnedIds() {
+	myPinnedIds = [];
+	myPinnedIdsOwner = null;
+	myPinnedIdsPromise = null;
+}
+
+async function loadMyPinnedIds(force = false) {
+	if (!currentUser) {
+		resetMyPinnedIds();
+		return [];
+	}
+	const uid = Number(currentUser.id);
+	if (!force && myPinnedIdsOwner === uid && Array.isArray(myPinnedIds)) return myPinnedIds;
+	if (!force && myPinnedIdsPromise && myPinnedIdsPromise.uid === uid) return myPinnedIdsPromise.promise;
+	const run = (async () => {
+		try {
+			const data = await apiGet("/api/pins?userId=" + uid);
+			myPinnedIds = Array.isArray(data && data.postIds) ? data.postIds.map(Number)
+				.filter(Number.isInteger).slice(0, 3) : [];
+		} catch (e) {
+			if (e && e.message === "JWT_EXPIRED") return [];
+			if (myPinnedIdsOwner !== uid) myPinnedIds = [];
+		}
+		myPinnedIdsOwner = uid;
+		return myPinnedIds;
+	})();
+	myPinnedIdsPromise = { uid, promise: run };
+	try {
+		return await run;
+	} finally {
+		if (myPinnedIdsPromise && myPinnedIdsPromise.promise === run) myPinnedIdsPromise = null;
+	}
+}
+
+function isUserPostsView() {
+	return !!postSearch && postSearch.startsWith("@") && postSearch.slice(1).trim().length > 0;
+}
+
+function closePostMenus() {
+	document.querySelectorAll(".postMenuPopover.show").forEach(el => el.classList.remove("show"));
+}
+
+function postMenuPinHtml(postId) {
+	const id = Number(postId);
+	const idx = myPinnedIds.indexOf(id);
+	if (idx === -1) {
+		if (myPinnedIds.length >= 3) {
+			return '<button type="button" data-pin-action="limit" disabled>' + t("pin_limit_reached") + '</button>';
+		}
+		return '<button type="button" data-pin-action="pin" data-pin-id="' + id + '">' + t("pin_post") + '</button>';
+	}
+	let html = '<button type="button" data-pin-action="unpin" data-pin-id="' + id + '">' + t("unpin_post") + '</button>';
+	if (myPinnedIds.length > 1) {
+		if (idx > 0) html += '<button type="button" data-pin-action="up" data-pin-id="' + id + '">' + t("pin_move_up") + '</button>';
+		if (idx < myPinnedIds.length - 1) html += '<button type="button" data-pin-action="down" data-pin-id="' + id + '">' + t("pin_move_down") + '</button>';
+	}
+	return html;
+}
+
+async function handlePinMenuAction(ev, btn, postId, pop) {
+	ev.stopPropagation();
+	const action = btn.dataset.pinAction;
+	if (!action || action === "limit" || btn.disabled) return;
+	const id = Number(postId);
+	const currentIdx = myPinnedIds.indexOf(id);
+	const next = myPinnedIds.slice();
+	if (action === "pin") {
+		if (next.length >= 3) return showCoinMsg(t("pin_limit_reached"));
+		next.push(id);
+	} else if (action === "unpin") {
+		if (currentIdx < 0) return;
+		next.splice(currentIdx, 1);
+	} else if (action === "up") {
+		if (currentIdx <= 0) return;
+		[next[currentIdx - 1], next[currentIdx]] = [next[currentIdx], next[currentIdx - 1]];
+	} else if (action === "down") {
+		if (currentIdx < 0 || currentIdx >= next.length - 1) return;
+		[next[currentIdx + 1], next[currentIdx]] = [next[currentIdx], next[currentIdx + 1]];
+	} else {
+		return;
+	}
+	btn.disabled = true;
+	try {
+		let data;
+		if (action === "pin" || action === "unpin") {
+			data = await apiPost("/api/pins/toggle", { postId: id });
+		} else {
+			data = await apiPut("/api/pins/order", { postIds: next });
+		}
+		myPinnedIds = Array.isArray(data && data.postIds) ? data.postIds.map(Number).filter(Number.isInteger)
+			.slice(0, 3) : next;
+		myPinnedIdsOwner = Number(currentUser.id);
+		if (pop) pop.classList.remove("show");
+		showCoinMsg(t(action === "pin" ? "pin_success" : action === "unpin" ? "unpin_success" : "pin_order_success"));
+		if (isUserPostsView() && currentPage === "main") {
+			await loadPosts(postPage);
+		}
+	} catch (e) {
+		if (e && e.message === "JWT_EXPIRED") return;
+		const msg = e && e.message ? e.message : "";
+		if (/at most 3/i.test(msg)) showCoinMsg(t("pin_limit_reached"));
+		else if (/only pin your own posts/i.test(msg)) showCoinMsg(t("pin_only_own"));
+		else showCoinMsg(t("pin_failed") + (msg ? "：" + msg : ""));
+		myPinnedIdsOwner = null;
+		loadMyPinnedIds(true);
+	} finally {
+		if (btn.isConnected) btn.disabled = false;
+	}
+}
+
+async function togglePostMenu(ev, btn, postId, authorId) {
+	ev.stopPropagation();
+	const wrap = btn.closest(".postMenuWrap");
+	const pop = wrap ? wrap.querySelector(".postMenuPopover") : null;
+	if (!pop) return;
+	const opening = !pop.classList.contains("show");
+	closePostMenus();
+	if (!opening) return;
+	pop.classList.add("show");
+	const own = !!currentUser && Number(authorId) === Number(currentUser.id);
+	const slot = pop.querySelector(".postMenuPinSlot");
+	const copyBtn = pop.querySelector("[data-copy]");
+	if (copyBtn) {
+		copyBtn.onclick = e => {
+			e.stopPropagation();
+			const url = location.href.split("?")[0] + "?pid=" + copyBtn.dataset.copy;
+			if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).catch(() => {});
+			showCoinMsg(t("copied_link_msg"));
+			pop.classList.remove("show");
+		};
+	}
+	if (slot) slot.innerHTML = "";
+	if (own) {
+		await loadMyPinnedIds();
+		if (slot) slot.innerHTML = postMenuPinHtml(postId);
+		pop.querySelectorAll("[data-pin-action]").forEach(pinBtn => {
+			pinBtn.onclick = e => handlePinMenuAction(e, pinBtn, postId, pop);
+		});
+	}
+}
+
 const notice = $("notice");
 const toggleBtn = $("toggleNoticeBtn");
 const mobileSideBtn = $("mobileSideBtn");
@@ -437,6 +590,8 @@ async function loadPosts(page = 1, container = $("posts"), prefetched = null) {
 			postDiv.className = "post";
 			postDiv.dataset.postId = p.id;
 			postDiv.dataset.authorId = p.author;
+			const showPinnedMark = !!p.pinned && isUserPostsView();
+			if (showPinnedMark) postDiv.classList.add("pinnedPost");
 			const likeCount = likeCounts.likes[p.id] || 0;
 			const dislikeCount = likeCounts.dislikes[p.id] || 0;
 			const userVote = userVoteMap[p.id];
@@ -461,12 +616,14 @@ async function loadPosts(page = 1, container = $("posts"), prefetched = null) {
 				'</div>' +
 				'<div class="postHeaderActions">' +
 				(guestMode ? '' :
-					'<div class="shareBtnWrapper"><button class="shareBtn" data-share="' + p.id +
-					'">+</button><div class="sharePopover"><button data-copy="' + p.id +
+					'<div class="postMenuWrap"><button class="postMenuBtn" type="button" data-post-menu="' + p.id +
+					'" aria-label="' + escapeAttr(t("post_more")) + '" title="' + escapeAttr(t("post_more")) + '">+</button>' +
+					'<div class="postMenuPopover"><div class="postMenuPinSlot"></div><button type="button" data-copy="' + p.id +
 					'">' + t("post_share") + '</button></div></div>') +
 				'</div>' +
 				'</div>' +
 				'<div class="postTags">' +
+				(showPinnedMark ? '<span class="pinnedBadge">' + t("pinned_badge", (Number(p.pinOrder) || 0) + 1) + '</span>' : "") +
 				(p.tag ? `<span class="postTag" data-tag="${p.tag}">${p.tag}</span>` : "") +
 				'</div>' +
 				'<div class="postContent"></div>' +
@@ -533,27 +690,14 @@ async function loadPosts(page = 1, container = $("posts"), prefetched = null) {
 					postSearch = "";
 					$("postSearch").value = "";
 					renderPostFilters();
+					syncUrlFromQuery();
 					loadStats();
 					loadPosts(1);
 				};
 				const delBtn = postDiv.querySelector("[data-del]");
 				if (delBtn) delBtn.onclick = () => deletePost(p.id);
-				const shareBtn = postDiv.querySelector("[data-share]");
-				if (shareBtn) {
-					shareBtn.onclick = e => {
-						e.stopPropagation();
-						const pop = shareBtn.nextElementSibling;
-						pop.classList.toggle("show");
-					};
-					const copyBtn = shareBtn.nextElementSibling.querySelector("[data-copy]");
-					copyBtn.onclick = e => {
-						e.stopPropagation();
-						const url = location.href.split('?')[0] + '?pid=' + copyBtn.dataset.copy;
-						navigator.clipboard.writeText(url);
-						showCoinMsg(t("copied_link_msg"));
-						shareBtn.nextElementSibling.classList.remove("show");
-					};
-				}
+				const postMenuBtn = postDiv.querySelector(".postMenuBtn");
+				if (postMenuBtn) postMenuBtn.onclick = e => togglePostMenu(e, postMenuBtn, p.id, p.author);
 				let commentSending = false;
 				const submit = async () => {
 					if (commentSending) return;
@@ -604,4 +748,3 @@ async function loadPosts(page = 1, container = $("posts"), prefetched = null) {
 		modalText(t("modal_load_fail") + "：" + e.message);
 	}
 }
-
